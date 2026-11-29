@@ -1,13 +1,5 @@
 {
-  "schedule": [
-    {
-      "id": "mx0azvfsi16uz",
-      "time": "09:00",
-      "title": "Open House — All Day",
-      "date": "2026-11-28",
-      "source": "automation"
-    }
-  ],
+  "schedule": [],
   "tasks": [
     {
       "id": "musajbjgvhoch",
