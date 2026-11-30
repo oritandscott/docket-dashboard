@@ -348,8 +348,8 @@
     "address": "1555 East Ocotillo Road, Unit 8, Phoenix, AZ 85014",
     "purchaseDate": "2023-11-30",
     "emailVariant": "C",
-    "status": "upcoming",
-    "draftId": null,
+    "status": "actionable",
+    "draftId": "Happy Anniversary on Your Investment Property!",
     "addedAt": "2026-10-31T11:13:00.602Z"
   },
   {
