@@ -1,17 +1,52 @@
 {
   "schedule": [
     {
-      "id": "mx35wppq72o0l",
+      "id": "mx4lcnzys8dx5",
       "time": "09:00",
-      "title": "Monday: Follow-Up & Appointments Day",
-      "date": "2026-11-30",
+      "title": "Tuesday – Video Focus Day",
+      "date": "2026-12-01",
       "source": "automation"
     },
     {
-      "id": "mx35wppqny3hq",
-      "time": "10:00",
-      "title": "Reminder: GreatCall minutes check before Dec 1",
-      "date": "2026-11-30",
+      "id": "mx4lcnzyb467c",
+      "time": "09:30",
+      "title": "KWRP Academy: Can Buyer Still Cancel? — Scottsdale (Gold)",
+      "date": "2026-12-01",
+      "source": "automation"
+    },
+    {
+      "id": "mx4lcnzyjnox9",
+      "time": "11:00",
+      "title": "Broker Class w/RJ: Bullet Proof the Transaction",
+      "date": "2026-12-01",
+      "source": "automation"
+    },
+    {
+      "id": "mx4lcnzz2cqnu",
+      "time": "11:00",
+      "title": "Wealth Builders ALC Mtg — KWIF Gilbert (Red)",
+      "date": "2026-12-01",
+      "source": "automation"
+    },
+    {
+      "id": "mx4lcnzzdkhw8",
+      "time": "12:00",
+      "title": "Wealth Mastermind w/Steve Chader — KWIF (Red)",
+      "date": "2026-12-01",
+      "source": "automation"
+    },
+    {
+      "id": "mx4lcnzzr2zda",
+      "time": "14:00",
+      "title": "Lone Wolf Q&A Office Hours (Amy) — KWIF virtual",
+      "date": "2026-12-01",
+      "source": "automation"
+    },
+    {
+      "id": "mx4lcnzzvd5sf",
+      "time": "17:00",
+      "title": "Commercial Holiday Happy Hour — Scottsdale (Gold)",
+      "date": "2026-12-01",
       "source": "automation"
     }
   ],
