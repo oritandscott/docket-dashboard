@@ -1,24 +1,31 @@
 {
   "schedule": [
     {
-      "id": "mx60uurliu33x",
+      "id": "mx7g8umnvgstk",
+      "time": "08:00",
+      "title": "KW Tech the Halls — Virtual (8am-3pm, all offices)",
+      "date": "2026-12-03",
+      "source": "automation"
+    },
+    {
+      "id": "mx7g8umn01m0d",
       "time": "09:00",
-      "title": "Flex Day (Wednesdays)",
-      "date": "2026-12-02",
+      "title": "Thursday Sphere of Influence Contacts",
+      "date": "2026-12-03",
       "source": "automation"
     },
     {
-      "id": "mx60uurlilyue",
-      "time": "10:00",
-      "title": "Orit - Itamar",
-      "date": "2026-12-02",
+      "id": "mx7g8umnjavhl",
+      "time": "13:00",
+      "title": "Weekender — Mailchimp send",
+      "date": "2026-12-03",
       "source": "automation"
     },
     {
-      "id": "mx60uurlctkwd",
-      "time": "12:00",
-      "title": "Tina Tamboer Cromford Report - KW Tempe (Blue)",
-      "date": "2026-12-02",
+      "id": "mx7g8umso8np7",
+      "time": "13:00",
+      "title": "Broker Class: Purchase Contract — KWIF Gilbert (Red)",
+      "date": "2026-12-03",
       "source": "automation"
     }
   ],
