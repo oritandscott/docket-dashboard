@@ -1,31 +1,17 @@
 {
   "schedule": [
     {
-      "id": "mx7g8umnvgstk",
-      "time": "08:00",
-      "title": "KW Tech the Halls — Virtual (8am-3pm, all offices)",
-      "date": "2026-12-03",
-      "source": "automation"
-    },
-    {
-      "id": "mx7g8umn01m0d",
+      "id": "mx8vmjy78erhz",
       "time": "09:00",
-      "title": "Thursday Sphere of Influence Contacts",
-      "date": "2026-12-03",
+      "title": "SPHERE / Open House",
+      "date": "2026-12-04",
       "source": "automation"
     },
     {
-      "id": "mx7g8umnjavhl",
-      "time": "13:00",
-      "title": "Weekender — Mailchimp send",
-      "date": "2026-12-03",
-      "source": "automation"
-    },
-    {
-      "id": "mx7g8umso8np7",
-      "time": "13:00",
-      "title": "Broker Class: Purchase Contract — KWIF Gilbert (Red)",
-      "date": "2026-12-03",
+      "id": "mx8vmjy7c09c4",
+      "time": "09:30",
+      "title": "Call with Quinn Mahony (Accountant)",
+      "date": "2026-12-04",
       "source": "automation"
     }
   ],
