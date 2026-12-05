@@ -1,17 +1,31 @@
 {
   "schedule": [
     {
-      "id": "mx8vmjy78erhz",
+      "id": "mxab28yufl083",
       "time": "09:00",
-      "title": "SPHERE / Open House",
-      "date": "2026-12-04",
+      "title": "Open House – All Day (Listing)",
+      "date": "2026-12-05",
       "source": "automation"
     },
     {
-      "id": "mx8vmjy7c09c4",
-      "time": "09:30",
-      "title": "Call with Quinn Mahony (Accountant)",
-      "date": "2026-12-04",
+      "id": "mxab28yuc50v2",
+      "time": "10:00",
+      "title": "Steve Chader Open House – Mesa, AZ",
+      "date": "2026-12-05",
+      "source": "automation"
+    },
+    {
+      "id": "mxab28yuaeibi",
+      "time": "15:45",
+      "title": "Showing – 2058 E Fremont Dr, Tempe",
+      "date": "2026-12-05",
+      "source": "automation"
+    },
+    {
+      "id": "mxab28yurhun9",
+      "time": "16:00",
+      "title": "Showing – 2058 E Fremont Dr, Tempe",
+      "date": "2026-12-05",
       "source": "automation"
     }
   ],
