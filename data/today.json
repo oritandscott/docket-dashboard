@@ -1,5 +1,34 @@
 {
-  "schedule": [],
+  "schedule": [
+    {
+      "id": "mxd5y37ri4g1z",
+      "time": "09:00",
+      "title": "Monday Follow-Up & Appointments (block)",
+      "date": "2026-12-07",
+      "source": "automation"
+    },
+    {
+      "id": "mxd5y37rau6ls",
+      "time": "10:00",
+      "title": "PC Group Coaching w/ Niki (Zoom) - KW Phoenix",
+      "date": "2026-12-07",
+      "source": "automation"
+    },
+    {
+      "id": "mxd5y37reg8pd",
+      "time": "10:30",
+      "title": "Gorden Group Broker Class - KWEV University",
+      "date": "2026-12-07",
+      "source": "automation"
+    },
+    {
+      "id": "mxd5y37r9bucs",
+      "time": "13:00",
+      "title": "KW Command Training w/ Matt - Scottsdale",
+      "date": "2026-12-07",
+      "source": "automation"
+    }
+  ],
   "tasks": [
     {
       "id": "musajbjgvhoch",
