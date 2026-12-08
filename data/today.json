@@ -1,31 +1,52 @@
 {
   "schedule": [
     {
-      "id": "mxd5y37ri4g1z",
+      "id": "mxelft6wd14ua",
       "time": "09:00",
-      "title": "Monday Follow-Up & Appointments (block)",
-      "date": "2026-12-07",
+      "title": "Video Focus Day - Moving to PHX shoot",
+      "date": "2026-12-08",
       "source": "automation"
     },
     {
-      "id": "mxd5y37rau6ls",
-      "time": "10:00",
-      "title": "PC Group Coaching w/ Niki (Zoom) - KW Phoenix",
-      "date": "2026-12-07",
+      "id": "mxelft6w7xmhn",
+      "time": "09:00",
+      "title": "Bulletproof Your Business w/ Monica Kelts - KWIF (Red)",
+      "date": "2026-12-08",
       "source": "automation"
     },
     {
-      "id": "mxd5y37reg8pd",
-      "time": "10:30",
-      "title": "Gorden Group Broker Class - KWEV University",
-      "date": "2026-12-07",
+      "id": "mxelft6wowkd3",
+      "time": "09:00",
+      "title": "Breakfast with the Brokers - KWIF (Red)",
+      "date": "2026-12-08",
       "source": "automation"
     },
     {
-      "id": "mxd5y37r9bucs",
-      "time": "13:00",
-      "title": "KW Command Training w/ Matt - Scottsdale",
-      "date": "2026-12-07",
+      "id": "mxelft6wrlqvn",
+      "time": "09:30",
+      "title": "Short Sales w/ Summer Beydler - KW Tempe (Blue)",
+      "date": "2026-12-08",
+      "source": "automation"
+    },
+    {
+      "id": "mxelft6wk19ua",
+      "time": "11:00",
+      "title": "Broker Class: Agency/Dual Agency - KW Tempe (Blue)",
+      "date": "2026-12-08",
+      "source": "automation"
+    },
+    {
+      "id": "mxelft6wzc5ev",
+      "time": "11:00",
+      "title": "The Upside of a Hard Market w/ Jayson Yunis - KWIF (Red)",
+      "date": "2026-12-08",
+      "source": "automation"
+    },
+    {
+      "id": "mxelft6w1dd7g",
+      "time": "12:00",
+      "title": "Digital Vision Board w/ Kimber Walton (virtual)",
+      "date": "2026-12-08",
       "source": "automation"
     }
   ],
