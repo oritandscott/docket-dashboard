@@ -1,52 +1,17 @@
 {
   "schedule": [
     {
-      "id": "mxelft6wd14ua",
+      "id": "mxg0vem98tuby",
       "time": "09:00",
-      "title": "Video Focus Day - Moving to PHX shoot",
-      "date": "2026-12-08",
+      "title": "Wednesday Flex Day (no client mtgs)",
+      "date": "2026-12-09",
       "source": "automation"
     },
     {
-      "id": "mxelft6w7xmhn",
+      "id": "mxg0vem9rhswq",
       "time": "09:00",
-      "title": "Bulletproof Your Business w/ Monica Kelts - KWIF (Red)",
-      "date": "2026-12-08",
-      "source": "automation"
-    },
-    {
-      "id": "mxelft6wowkd3",
-      "time": "09:00",
-      "title": "Breakfast with the Brokers - KWIF (Red)",
-      "date": "2026-12-08",
-      "source": "automation"
-    },
-    {
-      "id": "mxelft6wrlqvn",
-      "time": "09:30",
-      "title": "Short Sales w/ Summer Beydler - KW Tempe (Blue)",
-      "date": "2026-12-08",
-      "source": "automation"
-    },
-    {
-      "id": "mxelft6wk19ua",
-      "time": "11:00",
-      "title": "Broker Class: Agency/Dual Agency - KW Tempe (Blue)",
-      "date": "2026-12-08",
-      "source": "automation"
-    },
-    {
-      "id": "mxelft6wzc5ev",
-      "time": "11:00",
-      "title": "The Upside of a Hard Market w/ Jayson Yunis - KWIF (Red)",
-      "date": "2026-12-08",
-      "source": "automation"
-    },
-    {
-      "id": "mxelft6w1dd7g",
-      "time": "12:00",
-      "title": "Digital Vision Board w/ Kimber Walton (virtual)",
-      "date": "2026-12-08",
+      "title": "Cromford Report w/ Tina Tamboer - KWIF Gilbert (Red)",
+      "date": "2026-12-09",
       "source": "automation"
     }
   ],
