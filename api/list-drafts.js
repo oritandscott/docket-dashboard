@@ -96,18 +96,27 @@ Published posts:\n${published.map((t) => '- ' + t).join('\n') || '(none)'}
 
 Drafts:\n${drafts.map((d) => `#${d.id} (${String(d.date).slice(0, 10)}) ${d.title} -- ${String(d.excerpt || '').slice(0, 220)}`).join('\n')}
 
-Reply with JSON only: {"reviews":[{"id":123,"verdict":"refresh"|"skip","reason":"one short sentence"}]}`;
+Call the save_review tool once, with one entry for EVERY draft listed (${drafts.length} in all).`;
   const r = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
-    body: JSON.stringify({ model: 'claude-sonnet-5', max_tokens: 2000, messages: [{ role: 'user', content: prompt }] }),
+    body: JSON.stringify({
+      model: 'claude-sonnet-5', max_tokens: 6000,
+      tools: [{ name: 'save_review', description: 'Save the verdict for every draft.',
+        input_schema: { type: 'object', required: ['reviews'], properties: { reviews: { type: 'array', items: {
+          type: 'object', required: ['id', 'verdict', 'reason'],
+          properties: { id: { type: 'integer' }, verdict: { type: 'string', enum: ['refresh', 'skip'] }, reason: { type: 'string' } } } } } } }],
+      tool_choice: { type: 'tool', name: 'save_review' },
+      messages: [{ role: 'user', content: prompt }],
+    }),
   });
-  if (!r.ok) return res.status(502).json({ error: 'Sara could not review right now.' });
+  if (!r.ok) return res.status(502).json({ error: 'Sara could not review right now.', detail: (await r.text()).slice(0, 300) });
   const d = await r.json();
-  const text = (d.content || []).map((b) => b.text || '').join('');
-  const m = text.match(/\{[\s\S]*\}/);
-  try { return res.status(200).json(JSON.parse(m ? m[0] : text)); }
-  catch (e) { return res.status(502).json({ error: 'Sara\'s review came back unreadable. Try again.' }); }
+  const use = (d.content || []).find((b) => b.type === 'tool_use');
+  const reviews = (use && use.input && Array.isArray(use.input.reviews)) ? use.input.reviews : [];
+  if (!reviews.length) return res.status(502).json({ error: 'Sara\'s review came back empty. Try again.' });
+  return res.status(200).json({ reviews, total: drafts.length });
+}
 }
 
 export default async function handler(req, res) {
