@@ -14,7 +14,8 @@ function authHeaders(scheme) {
   const single = process.env.HF_API_KEY;
   const id = process.env.HF_API_KEY_ID;
   const secret = process.env.HF_API_KEY_SECRET;
-  const cred = single || (id && secret ? `${id}:${secret}` : '');
+  // A single key may be saved as HF_API_KEY or (as Orit & Scott did) HF_API_KEY_ID.
+  const cred = single || (id && secret ? `${id}:${secret}` : (id || ''));
   if (!cred) return null;
   return { Authorization: `${scheme} ${cred}`, 'Content-Type': 'application/json', Accept: 'application/json' };
 }
