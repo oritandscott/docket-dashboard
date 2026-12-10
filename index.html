@@ -1180,7 +1180,7 @@
       <div class="tab-label">11 · Ghostwriter</div>
       <h2>Ghostwriter</h2>
       <img class="channel-banner" src="assets/banner-ghostwriter-oasis-blog.jpg" alt="The Oasis Blog">
-      <div class="panel-sub">Your blog writer. Every morning, Ghostwriter researches a trending topic and drops a new draft here for your review. Nothing publishes until you approve it.</div>
+      <div class="panel-sub">Sara's blog writer. Every Tuesday morning, Ghostwriter researches a trending topic, writes a draft and makes its images with Higgsfield. Nothing goes live until you tap Publish.</div>
       <button class="btn btn-ghost" id="refresh-drafts-btn" type="button">Check for drafts</button>
       <form class="inline-form" id="request-topic-form" style="margin-top:.8rem;">
         <input type="text" id="request-topic-input" placeholder="Write about a specific topic…" style="flex:1;min-width:200px;">
@@ -1850,7 +1850,7 @@
         return;
       }
       if(!data.drafts || data.drafts.length === 0){
-        draftsList.innerHTML = '<div class="empty-hint">No drafts waiting right now. Check back after tomorrow morning\'s run.</div>';
+        draftsList.innerHTML = '<div class="empty-hint">No drafts waiting right now. Check back after Tuesday morning\'s run.</div>';
         return;
       }
       draftsList.innerHTML = '';
@@ -1868,8 +1868,11 @@
             <div class="image-manager" id="image-manager-${d.id}" style="display:none;margin-top:.8rem;"></div>
           </div>
           <div style="display:flex;flex-direction:column;gap:.4rem;align-items:flex-end;">
-            <a class="btn" href="${d.editLink}" target="_blank" rel="noopener">Review →</a>
-            <button class="btn-text dismiss-draft-btn" type="button" data-id="${d.id}" title="Don't use this draft">Dismiss</button>
+            <button class="btn publish-draft-btn" type="button" data-id="${d.id}" data-title="${escapeHtml(d.title)}" title="Publish this post on oasisarizonaliving.com">Publish</button>
+            <a class="btn btn-ghost" href="${d.editLink}" target="_blank" rel="noopener" title="Open in WordPress to make changes">Fix in WordPress →</a>
+            <button class="btn btn-ghost make-images-btn" type="button" data-id="${d.id}" title="Replace any placeholder images with new Higgsfield images" style="font-size:.78rem;padding:.4rem .7rem;">Make images</button>
+            <button class="btn-text dismiss-draft-btn" type="button" data-id="${d.id}" title="Skip this draft (moves it to WordPress Trash)">Skip</button>
+            <div class="draft-status" id="draft-status-${d.id}" style="font-size:.78rem;max-width:15rem;text-align:right;"></div>
           </div>
         `;
         draftsList.appendChild(row);
@@ -1906,9 +1909,18 @@
         requestTopicStatus.style.color = 'var(--stamp-red)';
         return;
       }
-      requestTopicStatus.textContent = `Done -- "${data.title}" is ready to review below.`;
+      requestTopicStatus.textContent = data.imagesPending
+        ? `Written: "${data.title}". Now making its images with Higgsfield (about a minute)…`
+        : `Done -- "${data.title}" is ready to review below.`;
       requestTopicStatus.style.color = 'var(--stamp-green)';
       requestTopicInput.value = '';
+      if (data.imagesPending && data.postId) {
+        const r = await makeImages(data.postId);
+        requestTopicStatus.textContent = r.ok
+          ? `Done -- "${data.title}" is ready with ${r.filled} new image${r.filled === 1 ? '' : 's'}. Review it below.`
+          : `"${data.title}" is written, but the images need another try: ${r.error}`;
+        requestTopicStatus.style.color = r.ok ? 'var(--stamp-green)' : 'var(--stamp-red)';
+      }
       loadDrafts();
     } catch (err) {
       requestTopicStatus.textContent = 'Something went wrong reaching the writer.';
@@ -1924,7 +1936,8 @@
     const btn = e.target;
     const id = btn.dataset.id;
     btn.disabled = true;
-    btn.textContent = 'Dismissing…';
+    if (!confirm('Skip this draft? It moves to the WordPress Trash (you can still restore it there).')) return;
+    btn.textContent = 'Skipping…';
     try {
       const resp = await fetch('/api/list-drafts', {
         method: 'POST',
@@ -1934,8 +1947,8 @@
       const data = await resp.json();
       if (!resp.ok) {
         btn.disabled = false;
-        btn.textContent = 'Dismiss';
-        alert(data.error || 'Could not dismiss this draft.');
+        btn.textContent = 'Skip';
+        alert(data.error || 'Could not skip this draft.');
         return;
       }
       const row = btn.closest('.row-card');
@@ -1944,8 +1957,71 @@
       setTimeout(() => row.remove(), 300);
     } catch (err) {
       btn.disabled = false;
-      btn.textContent = 'Dismiss';
+      btn.textContent = 'Skip';
       alert('Something went wrong reaching WordPress.');
+    }
+  });
+
+  // Higgsfield: replace a draft's placeholder images (one request does the whole post).
+  async function makeImages(postId){
+    try {
+      const resp = await fetch('/api/get-post-images', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'higgsfield', postId: Number(postId) }),
+      });
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok) return { ok: false, error: data.error || 'Image service error' };
+      const failed = (data.failed || []).length;
+      if (failed && !data.filled) return { ok: false, error: data.failed[0].error };
+      return { ok: true, filled: data.filled || 0, remaining: data.remaining || 0, failed };
+    } catch (err) {
+      return { ok: false, error: 'Could not reach the image service' };
+    }
+  }
+
+  draftsList.addEventListener('click', async (e) => {
+    const btn = e.target.closest('.make-images-btn');
+    if (!btn) return;
+    const id = btn.dataset.id;
+    const status = document.getElementById(`draft-status-${id}`);
+    btn.disabled = true; btn.textContent = 'Making images…';
+    status.style.color = 'var(--ink-soft)';
+    status.textContent = 'Higgsfield is painting. Usually under a minute per image.';
+    const r = await makeImages(id);
+    btn.disabled = false; btn.textContent = 'Make images';
+    if (!r.ok) { status.style.color = 'var(--stamp-red)'; status.textContent = r.error; return; }
+    status.style.color = 'var(--stamp-green)';
+    status.textContent = r.filled
+      ? `${r.filled} new image${r.filled === 1 ? '' : 's'} added${r.remaining ? `, ${r.remaining} still to do (tap again)` : ''}.`
+      : 'No placeholder images left in this post.';
+  });
+
+  draftsList.addEventListener('click', async (e) => {
+    const btn = e.target.closest('.publish-draft-btn');
+    if (!btn) return;
+    const id = btn.dataset.id;
+    if (!confirm(`Publish "${btn.dataset.title}" on oasisarizonaliving.com now?`)) return;
+    const status = document.getElementById(`draft-status-${id}`);
+    btn.disabled = true; btn.textContent = 'Publishing…';
+    try {
+      const resp = await fetch('/api/list-drafts', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'publish', postId: Number(id) }),
+      });
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok) {
+        btn.disabled = false; btn.textContent = 'Publish';
+        status.style.color = 'var(--stamp-red)';
+        status.textContent = data.error || 'WordPress would not publish this post.';
+        return;
+      }
+      const row = btn.closest('.row-card');
+      row.innerHTML = `<div style="flex:1;"><div class="client-name">Published ✓</div>
+        <div class="client-note">${data.link ? `<a href="${escapeHtml(data.link)}" target="_blank" rel="noopener">View it on the website →</a>` : 'It is live on the website.'}</div></div>`;
+    } catch (err) {
+      btn.disabled = false; btn.textContent = 'Publish';
+      status.style.color = 'var(--stamp-red)';
+      status.textContent = 'Something went wrong reaching WordPress.';
     }
   });
 

@@ -45,6 +45,29 @@ async function handleDismiss(req, res, WP_SITE_URL, DOCKET_SHARED_SECRET) {
   return res.status(200).json({ success: true, ...data });
 }
 
+// One-tap Publish. Refuses while any placeholder image is still in the post,
+// so a half-finished post never goes live.
+async function handlePublish(req, res, WP_SITE_URL, DOCKET_SHARED_SECRET) {
+  const { postId } = req.body || {};
+  if (!postId) return res.status(400).json({ error: 'postId is required.' });
+  const base = WP_SITE_URL.replace(/\/$/, '');
+  const imgRes = await fetch(`${base}/wp-json/docket/v1/post-images?postId=${encodeURIComponent(postId)}`,
+    { headers: { 'X-Docket-Secret': DOCKET_SHARED_SECRET } });
+  if (imgRes.ok) {
+    const imgs = await imgRes.json();
+    const left = (imgs.images || []).filter((i) => i.isPlaceholder).length;
+    if (left) return res.status(409).json({ error: `This post still has ${left} placeholder image${left > 1 ? 's' : ''}. Make the images first.` });
+  }
+  const wpRes = await fetch(`${base}/wp-json/docket/v1/publish-draft`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Docket-Secret': DOCKET_SHARED_SECRET },
+    body: JSON.stringify({ postId: Number(postId) }),
+  });
+  const data = await wpRes.json().catch(() => ({}));
+  if (!wpRes.ok) return res.status(502).json({ error: data.message || 'WordPress would not publish this post.' });
+  return res.status(200).json({ success: true, ...data });
+}
+
 export default async function handler(req, res) {
   try {
     const WP_SITE_URL = process.env.WP_SITE_URL;
@@ -56,6 +79,9 @@ export default async function handler(req, res) {
 
     if (req.method === 'GET') {
       return await handleList(req, res, WP_SITE_URL, DOCKET_SHARED_SECRET);
+    }
+    if (req.method === 'POST' && req.body && req.body.action === 'publish') {
+      return await handlePublish(req, res, WP_SITE_URL, DOCKET_SHARED_SECRET);
     }
     if (req.method === 'POST') {
       return await handleDismiss(req, res, WP_SITE_URL, DOCKET_SHARED_SECRET);

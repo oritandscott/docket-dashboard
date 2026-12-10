@@ -8,6 +8,10 @@
     {
       "path": "/api/machine-status?job=digest",
       "schedule": "35 14 * * *"
+    },
+    {
+      "path": "/api/get-post-images?autoImages=1",
+      "schedule": "20 14 * * 2"
     }
   ]
 }

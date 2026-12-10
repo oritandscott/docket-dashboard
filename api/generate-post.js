@@ -1,3 +1,4 @@
+import { higgsfieldConfigured } from './_higgsfield.js';
 // Runs once a week (Tuesdays, 7 AM Phoenix -- see vercel.json). Sara's job on the Oasis HQ team. Researches a trending real
 // estate topic, drafts a post in The Oasis Team's voice, and saves it to
 // WordPress as a DRAFT for human review. Nothing is ever published
@@ -269,7 +270,20 @@ First use web search to find a real, currently trending real estate topic. Once 
     const cleanSlug = decodeHtmlEntities(post.slug || '');
 
     // Swap placeholder images for real Unsplash photos, if a key is configured.
-    cleanBodyHtml = await fillInRealImages(cleanBodyHtml, process.env.UNSPLASH_ACCESS_KEY);
+    // With Higgsfield set up, leave the placeholders in place: Sara's image
+    // step (api/get-post-images, scheduled and on the Docket's button) turns
+    // each one into a Higgsfield image stored in the WordPress Media Library.
+    // Give each placeholder a real alt text from its description meanwhile.
+    if (higgsfieldConfigured()) {
+      cleanBodyHtml = cleanBodyHtml.replace(
+        /(<img src="https:\/\/placehold\.co\/[^"]*\?text=([^"]+)") alt="Placeholder - click to replace with a real image"/g,
+        (_, start, text) => {
+          let d = text; try { d = decodeURIComponent(text.replace(/\+/g, ' ')); } catch (e) { d = text.replace(/\+/g, ' '); }
+          return `${start} alt="${d.replace(/"/g, '')}"`;
+        });
+    } else {
+      cleanBodyHtml = await fillInRealImages(cleanBodyHtml, process.env.UNSPLASH_ACCESS_KEY);
+    }
 
     const wpRes = await fetch(`${WP_SITE_URL.replace(/\/$/, '')}/wp-json/docket/v1/create-draft`, {
       method: 'POST',
@@ -296,6 +310,7 @@ First use web search to find a real, currently trending real estate topic. Once 
       postId: wpData.postId,
       title: cleanTitle,
       editLink: wpData.editLink,
+      imagesPending: higgsfieldConfigured(),
     });
   } catch (err) {
     return res.status(500).json({ error: err.message });
