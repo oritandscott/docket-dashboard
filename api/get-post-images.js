@@ -1,4 +1,4 @@
-import { generateImage, higgsfieldConfigured } from './_higgsfield.js';
+import { generateImage, higgsfieldConfigured, usageSince } from './_higgsfield.js';
 
 export const config = { maxDuration: 300 };
 
@@ -154,6 +154,20 @@ export default async function handler(req, res) {
       return res.status(500).json({ error: 'Missing one or more required environment variables.' });
     }
 
+    if (req.method === 'GET' && req.query.hfBalance) {
+      // Starting balance comes from Vercel env HF_TOPUP_USD + HF_TOPUP_DATE
+      // (Higgsfield has no balance endpoint); spend comes from /models/usage.
+      if (!higgsfieldConfigured()) return res.status(200).json({ configured: false });
+      const topUp = parseFloat(process.env.HF_TOPUP_USD || '');
+      const since = process.env.HF_TOPUP_DATE || new Date(Date.now() - 30 * 86400000).toISOString().slice(0, 10);
+      try {
+        const u = await usageSince(since);
+        return res.status(200).json({ configured: true, since, spentUsd: u.spentUsd, images: u.images,
+          balanceUsd: isFinite(topUp) ? Math.max(0, topUp - u.spentUsd) : null });
+      } catch (e) {
+        return res.status(200).json({ configured: true, error: String(e.message || e) });
+      }
+    }
     if (req.method === 'GET' && req.query.autoImages) {
       return await handleAutoImages(req, res, WP_SITE_URL, DOCKET_SHARED_SECRET);
     }

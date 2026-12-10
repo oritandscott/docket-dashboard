@@ -1178,7 +1178,7 @@
     <!-- BLOG DRAFTS -->
     <section class="panel" id="blogdrafts">
       <div class="tab-label">11 · Ghostwriter</div>
-      <h2>Ghostwriter</h2>
+      <h2>Ghostwriter <span id="hf-balance" style="font-size:.8rem;font-weight:500;letter-spacing:0;margin-left:.6rem;opacity:.85;">Higgsfield: checking…</span></h2>
       <img class="channel-banner" src="assets/banner-ghostwriter-oasis-blog.jpg" alt="The Oasis Blog">
       <div class="panel-sub">Sara's blog writer. Every Tuesday morning, Ghostwriter researches a trending topic, writes a draft and makes its images with Higgsfield. Nothing goes live until you tap Publish.</div>
       <button class="btn btn-ghost" id="refresh-drafts-btn" type="button">Check for drafts</button>
@@ -1840,6 +1840,28 @@
   const draftsList = document.getElementById('drafts-list');
   const refreshDraftsBtn = document.getElementById('refresh-drafts-btn');
 
+  let justWrittenId = null;
+  function previewLink(d){
+    try { return new URL(`/?p=${d.id}&preview=true`, new URL(d.editLink).origin).href; }
+    catch(e){ return d.editLink; }
+  }
+  async function loadHfBalance(){
+    const el = document.getElementById('hf-balance');
+    if (!el) return;
+    try {
+      const r = await fetch('/api/get-post-images?hfBalance=1');
+      const d = await r.json();
+      const link = ' <a href="https://cloud.higgsfield.ai/" target="_blank" rel="noopener" style="font-size:.75rem;">exact balance →</a>';
+      if (!d.configured) { el.textContent = 'Higgsfield: not connected'; return; }
+      if (d.error) { el.innerHTML = 'Higgsfield: balance not available here.' + link; return; }
+      const money = (n) => '$' + Number(n).toFixed(2);
+      el.innerHTML = (d.balanceUsd != null
+        ? `Higgsfield balance ≈ <b>${money(d.balanceUsd)}</b> · ${d.images} image${d.images === 1 ? '' : 's'} (${money(d.spentUsd)}) since ${d.since}`
+        : `Higgsfield: ${money(d.spentUsd)} spent on ${d.images} image${d.images === 1 ? '' : 's'} (last 30 days)`) + link;
+    } catch(e){ el.textContent = 'Higgsfield: balance not available'; }
+  }
+  loadHfBalance();
+
   async function loadDrafts(){
     draftsList.innerHTML = '<div class="empty-hint">Checking WordPress…</div>';
     try {
@@ -1858,17 +1880,22 @@
         const row = document.createElement('div');
         row.className = 'row-card';
         row.style.alignItems = 'flex-start';
+        if (justWrittenId && Number(d.id) === Number(justWrittenId)) {
+          row.style.outline = '2px solid var(--stamp-green)';
+          row.style.outlineOffset = '4px';
+          setTimeout(() => row.scrollIntoView({ behavior: 'smooth', block: 'center' }), 200);
+        }
         const dateStr = new Date(d.date).toLocaleDateString(undefined, {month:'short', day:'numeric'});
         row.innerHTML = `
           <div style="flex:1;">
             <div class="client-name">${escapeHtml(d.title)}</div>
             <div class="client-note">${escapeHtml(d.excerpt || '')}</div>
             <div class="row-time mono" style="margin-top:.3rem;">${dateStr}</div>
-            <button class="btn btn-ghost manage-images-btn" data-id="${d.id}" style="margin-top:.5rem;font-size:.78rem;padding:.4rem .7rem;">Manage Images</button>
             <div class="image-manager" id="image-manager-${d.id}" style="display:none;margin-top:.8rem;"></div>
           </div>
           <div style="display:flex;flex-direction:column;gap:.4rem;align-items:flex-end;">
             <button class="btn publish-draft-btn" type="button" data-id="${d.id}" data-title="${escapeHtml(d.title)}" title="Publish this post on oasisarizonaliving.com">Publish</button>
+            <a class="btn btn-ghost" href="${previewLink(d)}" target="_blank" rel="noopener" title="See the post exactly as it will look on the website (you need to be signed in to WordPress in this browser)">Preview</a>
             <a class="btn btn-ghost" href="${d.editLink}" target="_blank" rel="noopener" title="Open in WordPress to make changes">Fix in WordPress →</a>
             <button class="btn btn-ghost make-images-btn" type="button" data-id="${d.id}" title="Replace any placeholder images with new Higgsfield images" style="font-size:.78rem;padding:.4rem .7rem;">Make images</button>
             <button class="btn-text dismiss-draft-btn" type="button" data-id="${d.id}" title="Skip this draft (moves it to WordPress Trash)">Skip</button>
@@ -1895,8 +1922,16 @@
     if (!topic) return;
     requestTopicBtn.disabled = true;
     requestTopicBtn.textContent = 'Writing…';
-    requestTopicStatus.textContent = 'This can take a minute or two…';
     requestTopicStatus.style.color = 'var(--ink-soft)';
+    const started = Date.now();
+    let phase = 'Sara is researching and writing the post';
+    const tick = () => {
+      const s = Math.round((Date.now() - started) / 1000);
+      requestTopicStatus.textContent = `${phase}… ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')} (usually 3 to 5 minutes in all)`;
+    };
+    tick();
+    const timer = setInterval(tick, 1000);
+    const setPhase = (p) => { phase = p; tick(); };
     try {
       const resp = await fetch('/api/generate-post', {
         method: 'POST',
@@ -1905,24 +1940,28 @@
       });
       const data = await resp.json();
       if (!resp.ok) {
+        clearInterval(timer);
         requestTopicStatus.textContent = data.error || 'Something went wrong writing that post.';
         requestTopicStatus.style.color = 'var(--stamp-red)';
         return;
       }
-      requestTopicStatus.textContent = data.imagesPending
-        ? `Written: "${data.title}". Now making its images with Higgsfield (about a minute)…`
-        : `Done -- "${data.title}" is ready to review below.`;
-      requestTopicStatus.style.color = 'var(--stamp-green)';
       requestTopicInput.value = '';
+      let imgNote = '';
       if (data.imagesPending && data.postId) {
+        setPhase(`Written: "${data.title}". Higgsfield is making the images`);
         const r = await makeImages(data.postId);
-        requestTopicStatus.textContent = r.ok
-          ? `Done -- "${data.title}" is ready with ${r.filled} new image${r.filled === 1 ? '' : 's'}. Review it below.`
-          : `"${data.title}" is written, but the images need another try: ${r.error}`;
-        requestTopicStatus.style.color = r.ok ? 'var(--stamp-green)' : 'var(--stamp-red)';
+        imgNote = r.ok ? ` with ${r.filled} new image${r.filled === 1 ? '' : 's'}` : ` (images need another try: tap Make images)`;
+        loadHfBalance();
       }
+      clearInterval(timer);
+      justWrittenId = data.postId;
+      requestTopicStatus.innerHTML = `<div style="background:rgba(95,174,115,.15);border-left:4px solid var(--stamp-green);padding:.6rem .8rem;font-size:.9rem;">
+        <b>✓ Finished.</b> "${escapeHtml(data.title)}" is ready${imgNote}. It's outlined in green below: tap <b>Preview</b> to see it as readers will.</div>`;
+      requestTopicStatus.style.color = 'inherit';
+      document.title = '✓ Post ready · ' + document.title.replace(/^✓ Post ready · /, '');
       loadDrafts();
     } catch (err) {
+      clearInterval(timer);
       requestTopicStatus.textContent = 'Something went wrong reaching the writer.';
       requestTopicStatus.style.color = 'var(--stamp-red)';
     } finally {

@@ -66,3 +66,23 @@ export async function generateImage(description, { aspect = '16:9', resolution =
   }
   throw new Error(`Higgsfield image not ready after ${Math.round(timeoutMs / 1000)}s (request ${requestId}).`);
 }
+
+// Spend so far (Higgsfield has no balance endpoint; /models/usage reports
+// completed generations, at most 31 days per request).
+export async function usageSince(startIso) {
+  const h = authHeaders('Key');
+  if (!h) return null;
+  let total = 0, count = 0;
+  let start = new Date(startIso);
+  const now = new Date();
+  for (let guard = 0; start < now && guard < 14; guard++) {
+    const end = new Date(Math.min(now.getTime(), start.getTime() + 30 * 86400000));
+    const q = new URLSearchParams({ start: start.toISOString(), end: end.toISOString(), timeframe: 'day', limit: '100' });
+    const r = await fetch(`${BASE}/models/usage?${q}`, { headers: h });
+    if (!r.ok) throw new Error(`Higgsfield usage not available (${r.status})`);
+    const d = await r.json();
+    for (const b of d.time_series || []) for (const x of b.results || []) { total += Number(x.cost) || 0; count += Number(x.quantity) || 0; }
+    start = end;
+  }
+  return { spentUsd: total, images: count };
+}
