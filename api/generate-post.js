@@ -1,10 +1,11 @@
 import { higgsfieldConfigured } from './_higgsfield.js';
+import { popularSearches, searchesForPrompt } from './_trends.js';
 // Runs once a week (Tuesdays, 7 AM Phoenix -- see vercel.json). Sara's job on the Oasis HQ team. Researches a trending real
 // estate topic, drafts a post in The Oasis Team's voice, and saves it to
 // WordPress as a DRAFT for human review. Nothing is ever published
 // automatically.
 
-export const config = { maxDuration: 60 };
+export const config = { maxDuration: 300 };
 
 // Backstop against the model occasionally slipping HTML entity codes into
 // text fields (most often the title) despite being told not to. Decodes the
@@ -129,14 +130,16 @@ export default async function handler(req, res) {
 
     const requestedTopic = (req.body && typeof req.body.topic === 'string') ? req.body.topic.trim() : '';
 
-    // ~75% local Phoenix-area focus, ~25% national -- only applies when no
-    // specific topic was requested; a requested topic dictates its own focus.
-    const focusLocal = Math.random() < 0.75;
+    // Topic choice is driven by search demand: what people across the US are
+    // typing into Google right now (Google autocomplete, most-searched first),
+    // weighted toward relocation to Phoenix / Arizona -- the team's niche.
+    let searchList = '';
+    if (!requestedTopic) {
+      try { searchList = searchesForPrompt(await popularSearches()); } catch (e) { searchList = ''; }
+    }
     const focusInstruction = requestedTopic
-      ? `The user requested this specific topic -- write about it directly. Where it naturally fits, tie it back to what it means for Phoenix-area buyers and sellers, but don't force a local angle if the topic doesn't call for one.`
-      : focusLocal
-      ? 'Focus specifically on the Phoenix, Arizona metro real estate market (Phoenix, Scottsdale, Tempe, Gilbert, Chandler, Mesa, Queen Creek, San Tan Valley, etc).'
-      : 'Focus on a national U.S. real estate trend, but where it makes sense, tie it back to what it means for Phoenix-area buyers and sellers.';
+      ? `The user requested this specific topic -- write about it directly. Where it naturally fits, tie it back to what it means for Phoenix-area buyers, sellers and people moving here, but don't force a local angle if the topic doesn't call for one.`
+      : `Pick the topic most likely to bring the most readers from Google search. Prefer searches by people across the US who are thinking about moving to Phoenix or Arizona (that is Orit & Scott's niche); a national real estate search is fine when demand is clearly bigger, as long as the post ties it back to the Phoenix area. Choose a search phrase that is both popular AND timely (check with web search that there is current news or data behind it).`;
 
     // Pull recent post titles so the writer knows what's already been
     // covered. This is used to encourage variety, not to force it -- if
@@ -174,7 +177,21 @@ export default async function handler(req, res) {
 
     const topicRule = requestedTopic
       ? `Write the post about this specific topic, exactly as requested: "${requestedTopic}". Use web search to find current, real facts and data to support it -- do not invent statistics.`
-      : `Base the post on a real, currently trending real estate search topic that you find via web search today. Do not invent statistics; if you cite a number, it should come from something you found in search.`;
+      : (searchList
+        ? `Choose ONE target search phrase from this list of what people across the US are typing into Google right now (Google autocomplete; within each line, earlier = searched more often):\n${searchList}\nUse the phrase exactly as people type it (fix capitalization only). Skip phrases that name another website (e.g. reddit), are about another state's paperwork, or are negative about Arizona; prefer phrases a buyer, seller or relocating family would type. Do not invent statistics; if you cite a number, it should come from something you found in search.`
+        : `Base the post on a real, currently popular real estate search (what people are typing into Google, especially about moving to Phoenix or Arizona) that you find via web search today. Do not invent statistics; if you cite a number, it should come from something you found in search.`);
+
+    const seoRules = `
+Google SEO rules (follow all of them, naturally -- never keyword-stuff):
+- Pick one target search phrase (the exact words people type). Put it in the title (keep the title under 60 characters, phrase near the start), in the first 100 words, and in at least one <h2>.
+- The excerpt is the meta description: 140-155 characters, includes the target phrase, and gives a reason to click.
+- Answer the searcher's question clearly in the first two paragraphs, then go deeper. Use descriptive <h2> sections that match related searches.
+- End with an <h2>Frequently Asked Questions</h2> section of 3-4 real questions people ask Google about this topic (each question as an <h3>, answered in 2-3 sentences).
+- Show real local experience: speak as Orit & Scott, Phoenix-area Realtors who help people relocate here (E-E-A-T). No made-up client stories.
+- Link out to 1-2 of the reputable sources you cite (normal <a href> links).
+- Add 1-2 natural internal links to Orit & Scott's own pages where they genuinely fit: search homes at https://oasis.kw.com/ , their Moving to Phoenix YouTube channel https://www.youtube.com/@movingtophx , or The Pointe South Mountain community page https://oasisarizonaliving.com/featured/psm (only if relevant).
+- Close with a warm call to action to talk with Orit & Scott (no phone numbers or email addresses).
+- Image placeholder descriptions should match the topic, since they also become the images' alt text.`;
 
     const systemPrompt = `You are a ghostwriter for The Oasis Team, a Phoenix-area real estate team (Orit & Scott Vacek, Keller Williams Realty Phoenix). Write in their established voice: confident, warm, locally expert, punchy hook-style headlines. Byline the post "Orit & Scott, The Oasis Team."
 
@@ -190,7 +207,7 @@ Hard rules:
 - Image placeholder descriptions must describe generic lifestyle or concept scenes (e.g. family on a patio at sunset, moving boxes in a bright kitchen). Never describe a specific real address, listing, landmark-identifiable private home, or a real identifiable person.
 - ${topicRule}
 - ${focusInstruction}
-- Target length: 700-900 words.
+- Target length: 900-1,200 words.${seoRules}
 - Never use HTML entity codes anywhere (not &#8217; &amp; &rsquo; etc). Type real punctuation characters directly: a plain apostrophe ' or curly ' , real dashes, real quote marks. This applies to the title, excerpt, and body_html alike.
 - Do not repeat the title anywhere inside body_html -- WordPress displays the title field on its own automatically. body_html should begin directly with the featured image placeholder described below, followed by the opening paragraph.${historyInstruction}
 
@@ -202,7 +219,7 @@ Structure, in this exact order:
 
 For every placeholder, replace SHORT DESCRIPTION with a specific 3-6 word description of what image belongs there, using + instead of spaces and no punctuation (e.g. Modern+Scottsdale+home+exterior+sunset).
 
-First use web search to find a real, currently trending real estate topic. Once you have enough information, call the publish_blog_post tool exactly once with the finished post. Do not output the post as plain text -- it must be submitted through the tool call.`;
+First pick the target search phrase and use web search to gather current facts for it. Once you have enough information, call the publish_blog_post tool exactly once with the finished post. Do not output the post as plain text -- it must be submitted through the tool call.`;
 
     const claudeRes = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
@@ -218,7 +235,7 @@ First use web search to find a real, currently trending real estate topic. Once 
         messages: [
           { role: 'user', content: requestedTopic
             ? `Write today's post about this specific topic: "${requestedTopic}". Use web search for current supporting facts and data.`
-            : "Find a real, currently trending real estate topic and write today's post now." },
+            : "Pick the search phrase most likely to bring the most readers from Google, research it, and write today's post now." },
         ],
         tools: [
           { type: 'web_search_20250305', name: 'web_search' },
