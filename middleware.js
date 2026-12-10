@@ -96,6 +96,10 @@ export default async function middleware(request) {
     });
   }
 
+  // The Oasis HQ picture in the Daily Dashboard Digest email: email apps load
+  // it without a cookie, and it holds no client data.
+  if (url.pathname === '/assets/oasis-hq-office-email.jpg') return next();
+
   // Automations: each of these endpoints verifies its own secret.
   if (request.headers.get('x-docket-secret') || request.headers.get('x-docket-shared-secret')) return next();
   if ((request.headers.get('user-agent') || '').startsWith('vercel-cron')) return next();
