@@ -1,3 +1,7 @@
+import { generateImage, higgsfieldConfigured } from './_higgsfield.js';
+
+export const config = { maxDuration: 60 };
+
 // Called by the Blog Drafts panel's "Manage Images" view.
 //
 // Also handles the image swap (POST), merged in here (rather than its own
@@ -51,6 +55,23 @@ async function handleSwap(req, res, WP_SITE_URL, DOCKET_SHARED_SECRET) {
 
 export default async function handler(req, res) {
   try {
+    // One-off Higgsfield test (behind the dashboard password): open
+    // /api/get-post-images?higgsfieldTest=1 while logged in to the Docket.
+    if (req.method === 'GET' && req.query.higgsfieldTest) {
+      res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      if (!higgsfieldConfigured()) {
+        return res.status(200).send('<p style="font-family:sans-serif">HF_API_KEY is not set in Vercel yet (or the site has not redeployed since it was added).</p>');
+      }
+      try {
+        const img = await generateImage('A happy couple relaxing on a backyard patio at golden hour with desert mountains and palm trees in the distance', { aspect: '16:9', resolution: '1080p' });
+        return res.status(200).send(`<!doctype html><meta charset="utf-8"><body style="margin:0;background:#0B0B0C;color:#ECECEC;font-family:sans-serif;padding:24px">
+<h2 style="color:#C9A15D;font-family:Georgia,serif;font-style:italic">Sara's Higgsfield test image</h2>
+<p>Ready in ${img.seconds} seconds. Request ${img.requestId}.${img.expiresAt ? ' Link expires ' + img.expiresAt + '.' : ''}</p>
+<img src="${img.url}" style="max-width:100%;border-radius:8px"></body>`);
+      } catch (e) {
+        return res.status(200).send(`<p style="font-family:sans-serif">Higgsfield test failed: ${String(e.message).replace(/</g,'&lt;')}</p>`);
+      }
+    }
     const WP_SITE_URL = process.env.WP_SITE_URL;
     const DOCKET_SHARED_SECRET = process.env.DOCKET_SHARED_SECRET;
 

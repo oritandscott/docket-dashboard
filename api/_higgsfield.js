@@ -1,0 +1,67 @@
+// Higgsfield image generation for Ghostwriter (Sara's blog posts).
+// Uses the single HF_API_KEY from Vercel, or the older two-part
+// HF_API_KEY_ID + HF_API_KEY_SECRET. Never logs the key.
+
+const BASE = 'https://api.higgsfield.ai';
+const MODEL_PATH = '/higgsfield-ai/soul/v2/standard';
+
+// House style added to every image prompt: generic lifestyle scenes only,
+// never a real listing, real address or identifiable real person.
+const STYLE = 'Photorealistic editorial lifestyle photograph, Phoenix Arizona setting, warm natural light, ' +
+  'inviting and optimistic mood, no text, no logos, no watermarks, no recognizable real people or real addresses';
+
+function authHeaders(scheme) {
+  const single = process.env.HF_API_KEY;
+  const id = process.env.HF_API_KEY_ID;
+  const secret = process.env.HF_API_KEY_SECRET;
+  const cred = single || (id && secret ? `${id}:${secret}` : '');
+  if (!cred) return null;
+  return { Authorization: `${scheme} ${cred}`, 'Content-Type': 'application/json', Accept: 'application/json' };
+}
+
+export function higgsfieldConfigured() {
+  return !!authHeaders('Key');
+}
+
+async function submit(body) {
+  // Higgsfield's docs show "Authorization: Key <credentials>"; fall back to
+  // Bearer once in case a single-key account expects that instead.
+  for (const scheme of ['Key', 'Bearer']) {
+    const headers = authHeaders(scheme);
+    const r = await fetch(BASE + MODEL_PATH, { method: 'POST', headers, body: JSON.stringify(body) });
+    if (r.status === 401 || r.status === 403) {
+      if (scheme === 'Key') continue;
+    }
+    const text = await r.text();
+    let data = {};
+    try { data = JSON.parse(text); } catch (e) { /* keep text for the error */ }
+    if (!r.ok) throw new Error(`Higgsfield refused the request (${r.status}): ${text.slice(0, 300)}`);
+    return { data, scheme };
+  }
+  throw new Error('Higgsfield did not accept the API key (check HF_API_KEY in Vercel).');
+}
+
+// Generates one image and waits for it. Returns { url, requestId, seconds }.
+export async function generateImage(description, { aspect = '16:9', resolution = '1080p', timeoutMs = 50000 } = {}) {
+  const started = Date.now();
+  const prompt = `${description}. ${STYLE}.`;
+  const { data, scheme } = await submit({ prompt, aspect_ratio: aspect, resolution, batch_size: 1, enhance_prompt: true });
+  const requestId = data.request_id;
+  const statusUrl = data.status_url || `${BASE}/requests/${requestId}/status`;
+  const headers = authHeaders(scheme);
+  while (Date.now() - started < timeoutMs) {
+    await new Promise((r) => setTimeout(r, 2500));
+    const s = await fetch(statusUrl, { headers });
+    if (!s.ok) continue;
+    const st = await s.json();
+    if (st.status === 'completed') {
+      const url = st.images && st.images[0] && st.images[0].url;
+      if (!url) throw new Error('Higgsfield finished but returned no image.');
+      return { url, requestId, seconds: Math.round((Date.now() - started) / 1000), expiresAt: st.expires_at || null };
+    }
+    if (['failed', 'nsfw', 'canceled'].includes(st.status)) {
+      throw new Error(`Higgsfield image ${st.status}${st.error ? ': ' + st.error : ''}`);
+    }
+  }
+  throw new Error(`Higgsfield image not ready after ${Math.round(timeoutMs / 1000)}s (request ${requestId}).`);
+}
