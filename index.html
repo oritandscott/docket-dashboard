@@ -245,6 +245,24 @@
   }
   /* Per-section background tints */
   #today.panel{background:#2A2A2E;}
+  /* OASIS HQ hero (top of the Docket) */
+  #hq.panel{background:#141416;padding-bottom:1rem;}
+  .hq-wrap{position:relative;border-radius:10px;overflow:hidden;line-height:0;margin-top:.6rem;}
+  .hq-wrap>img{display:block;width:100%;height:auto;}
+  .hq-tag{position:absolute;transform:translate(-50%,0);display:block;height:auto;width:auto;min-width:0;white-space:normal;line-height:1.2;margin:0;text-align:left;cursor:pointer;
+    background:rgba(17,18,22,.88);border:1px solid rgba(255,255,255,.22);border-radius:9px;color:#F4F4F4;
+    padding:.35rem .6rem .4rem 1.45rem;max-width:15.5rem;box-shadow:0 6px 18px rgba(0,0,0,.35);font:inherit;}
+  .hq-tag:hover,.hq-tag:focus-visible{border-color:var(--gold);}
+  .hq-tag span{position:static;display:block;line-height:1.2;white-space:normal;}
+  .hq-tag .hq-name{font-weight:700;display:block;font-size:clamp(.72rem,1vw,.95rem);}
+  .hq-tag .hq-role{display:block;font-size:clamp(.5rem,.62vw,.62rem);letter-spacing:.09em;text-transform:uppercase;}
+  .hq-tag .hq-doing{display:block;font-size:clamp(.55rem,.7vw,.72rem);color:#CFCFD3;margin-top:.2rem;}
+  .hq-tag .hq-dot{position:absolute;left:.55rem;top:.6rem;width:.5rem;height:.5rem;border-radius:50%;}
+  .hq-tag .hq-ask{display:inline-block!important;margin-top:.25rem;background:#E0B24F;color:#16120A;border-radius:999px;padding:.05rem .45rem;font-size:clamp(.5rem,.62vw,.66rem);font-weight:700;}
+  .hq-bar{display:flex;flex-wrap:wrap;gap:.6rem 1.2rem;align-items:center;justify-content:space-between;margin-top:.7rem;font-size:.85rem;color:#B8B8BD;}
+  .hq-bar a{color:var(--gold);}
+  @media (max-width:760px){.hq-tag .hq-doing{display:none;}}
+
   #blogdrafts.panel{background:#101F35;}
   #comments-channel1.panel, #comments-channel2.panel{background:#10251A;}
   .channel-banner{
@@ -762,6 +780,7 @@
     </div>
     <div class="side-date mono" id="side-date"></div>
     <ul class="nav">
+      <li><a href="#hq">Oasis HQ <span class="num">00</span><span class="nav-badge" id="hq-nav-badge" style="display:none;"></span></a></li>
       <li><a href="#today">Today <span class="num">01</span></a></li>
       <li><a href="#events">Events <span class="num">02</span></a></li>
       <li><a href="#prospecting">Prospecting <span class="num">03</span><span class="nav-badge" id="prospecting-nav-badge" style="display:none;"></span></a></li>
@@ -795,6 +814,20 @@
         <p id="zero-day-countdown"></p>
       </div>
     </div>
+
+    <!-- OASIS HQ -->
+    <section class="panel" id="hq">
+      <div class="tab-label">00 · Oasis HQ</div>
+      <h2>Oasis HQ: your AI team today</h2>
+      <div class="hq-wrap">
+        <img src="assets/oasis-hq-office.jpg" alt="Oasis HQ office with the six AI agents at their desks">
+        <div id="hq-tags"></div>
+      </div>
+      <div class="hq-bar">
+        <span id="hq-summary">Talk to the whole team through Avi (the "Avi — Oasis HQ" project in Claude).</span>
+        <a href="https://claude.ai/artifact/BudhvPFD1xLJ13D19WPYdh" target="_blank" rel="noopener">Full roster &amp; job cards ↗</a>
+      </div>
+    </section>
 
     <!-- TODAY -->
     <section class="panel" id="today">
@@ -4834,6 +4867,82 @@
   refreshProjects();
   refreshProspects();
   initSidebarScrollSpy();
+})();
+</script>
+
+<script>
+/* OASIS HQ: who is doing what today, and who has a question for Orit & Scott. */
+(function(){
+  const POS = {avi:[33.4,34.5],marco:[54.2,38.5],sara:[39,51.5],dana:[31.6,70.5],jonah:[48.9,75.5],emily:[61.7,68.5]};
+  const AGENTS = [
+    {id:'avi',  name:'Avi',  role:'Dir Ops',            color:'#C9A15D'},
+    {id:'marco',name:'Marco',role:'Txn Mgmt',           color:'#5FAE73'},
+    {id:'sara', name:'Sara', role:'Marketing & Leads',  color:'#E0B24F'},
+    {id:'dana', name:'Dana', role:'YouTube & Intel',    color:'#CC5C42'},
+    {id:'jonah',name:'Jonah',role:'Finance',            color:'#6FD3E0'},
+    {id:'emily',name:'Emily',role:'Clients for Life',   color:'#7FC8B7'}
+  ];
+  // What each agent is scheduled to do, by Phoenix weekday (0 = Sun).
+  function plan(dow){
+    const wk = dow >= 1 && dow <= 5;
+    return {
+      avi:   [ 'Morning brief is in Today', dow === 2 ? 'Weekly token audit' : null ],
+      sara:  [ wk ? 'Docket inbox at 8, 12 & 5' : null, 'Call notes → Command at 6 PM',
+               dow === 1 ? 'Command contacts export' : null, dow === 2 ? 'Writing this week’s blog post' : null,
+               dow === 4 ? 'Weekender recipients check' : null, dow === 6 ? 'Saturday jokes' : null ],
+      dana:  [ 'On call: scripts, comments & fact-checks' ],
+      marco: [ 'No active listings right now' ],
+      emily: [ 'Home anniversaries check' ],
+      jonah: [ 'Getting set up' ]
+    };
+  }
+  function phxDow(){
+    const d = new Intl.DateTimeFormat('en-US',{timeZone:'America/Phoenix',weekday:'short'}).format(new Date());
+    return ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(d);
+  }
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  let asks = {sara:0, marco:0};
+  async function loadAsks(){
+    try{
+      const r = await fetch('/api/machine-status?job=data&file=prospecting-inbox&t=' + Date.now());
+      if (!r.ok) return;
+      const notes = await r.json();
+      const list = Array.isArray(notes) ? notes : [];
+      asks.sara = list.filter(n => n.topic !== 'tracker' && ['needs-you','needs-build'].includes(n.status)).length;
+      asks.marco = list.filter(n => n.topic === 'tracker' && n.status !== 'done' &&
+        (n.status === 'needs-you' || (n.proposals || []).some(p => !p.status || p.status === 'pending' || p.status === 'failed'))).length;
+    }catch(e){}
+  }
+  function render(){
+    const today = plan(phxDow());
+    const total = asks.sara + asks.marco;
+    document.getElementById('hq-tags').innerHTML = AGENTS.map(a => {
+      const [x,y] = POS[a.id];
+      const doing = (today[a.id] || []).filter(Boolean)[0] || 'Off shift';
+      const n = asks[a.id] || 0;
+      const dot = n ? '#E0B24F' : (a.id === 'jonah' ? '#6FA8D9' : '#5FAE73');
+      return `<button type="button" class="hq-tag" data-id="${a.id}" style="left:${x}%;top:${y}%"
+        title="${esc((today[a.id]||[]).filter(Boolean).join(' · ') || 'Nothing scheduled today')}">
+        <i class="hq-dot" style="background:${dot}"></i><span class="hq-name">${a.name}</span>
+        <span class="hq-role" style="color:${a.color}">${a.role}</span>
+        <span class="hq-doing">${esc(doing)}</span>${n ? `<span class="hq-ask">❓ ${n} for you</span>` : ''}</button>`;
+    }).join('');
+    const badge = document.getElementById('hq-nav-badge');
+    if (badge){ badge.style.display = total ? '' : 'none'; badge.textContent = total || ''; }
+    document.getElementById('hq-summary').innerHTML = total
+      ? `<b style="color:#E0B24F">${total} question${total===1?'':'s'} waiting for you</b> — tap Sara or Marco, or answer in the Notes inbox below.`
+      : 'No questions waiting. Talk to the whole team through Avi (the “Avi — Oasis HQ” project in Claude).';
+  }
+  document.getElementById('hq-tags').addEventListener('click', e => {
+    const b = e.target.closest('.hq-tag'); if (!b) return;
+    const id = b.dataset.id;
+    const target = (id === 'sara' || id === 'marco') && (asks[id] || 0) ? (id === 'marco' ? 'escrow-tracker' : 'prospecting')
+      : ({avi:'today', sara:'prospecting', marco:'navigator', dana:'video-production-mtp', emily:'anniversaries', jonah:'masterlist'})[id];
+    const el = document.getElementById(target); if (el) el.scrollIntoView({behavior:'smooth', block:'start'});
+  });
+  render();
+  loadAsks().then(render);
+  setInterval(() => loadAsks().then(render), 5 * 60 * 1000);
 })();
 </script>
 </body>
