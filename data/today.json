@@ -1,17 +1,17 @@
 {
   "schedule": [
     {
-      "id": "mxg0vem98tuby",
+      "id": "mxhgad6j0zldn",
       "time": "09:00",
-      "title": "Wednesday Flex Day (no client mtgs)",
-      "date": "2026-12-09",
+      "title": "Thursday Sphere Contacts outreach",
+      "date": "2026-12-10",
       "source": "automation"
     },
     {
-      "id": "mxg0vem9rhswq",
-      "time": "09:00",
-      "title": "Cromford Report w/ Tina Tamboer - KWIF Gilbert (Red)",
-      "date": "2026-12-09",
+      "id": "mxhgad6ji4qfq",
+      "time": "13:00",
+      "title": "Weekender — Mailchimp send (1PM)",
+      "date": "2026-12-10",
       "source": "automation"
     }
   ],
