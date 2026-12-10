@@ -790,6 +790,7 @@
       <li><a href="#comments-channel2">Moving to Phoenix Comments <span class="num">07</span></a></li>
       <li><a href="#comments-channel1">Oasis Arizona Living Comments <span class="num">08</span></a></li>
       <li><a href="#anniversaries">Home Anniversaries <span class="num">09</span><span class="nav-badge" id="anniversaries-nav-badge" style="display:none;"></span></a></li>
+      <li><a href="#reviews">Google Reviews <span class="num">09b</span><span class="nav-badge" id="reviews-nav-badge" style="display:none;"></span></a></li>
       <li><a href="#weekender">Thursday Weekender <span class="num">10</span></a></li>
       <li><a href="#blogdrafts">Ghostwriter <span class="num">11</span></a></li>
       <li><a href="#pipeline">Pipeline <span class="num">12</span></a></li>
@@ -1133,6 +1134,20 @@
         </div>
       </div>
       <div id="anniversaries-list" style="margin-top:1rem;"></div>
+    </section>
+
+    <!-- GOOGLE REVIEWS (Emily) -->
+    <section class="panel" id="reviews">
+      <div class="tab-label">09b · Google Reviews</div>
+      <h2>Google Reviews <span id="reviews-summary" style="font-size:.8rem;font-weight:500;letter-spacing:0;margin-left:.6rem;opacity:.85;"></span></h2>
+      <div class="panel-sub">Emily's list of past clients who haven't left a Google review yet. Each has a personal message ready: copy it, send it yourselves by text or email, then tap <b>Asked</b>. Emily nudges you both about anyone asked two weeks ago with no review, and crosses people off when their review shows up.</div>
+      <form class="inline-form" id="review-add-form" style="margin-top:.8rem;flex-wrap:wrap;">
+        <input type="text" id="review-add-name" placeholder="Client name(s), e.g. Pat & Sam Rivera" style="flex:1;min-width:200px;" required>
+        <input type="text" id="review-add-greeting" placeholder="Greeting, e.g. Pat & Sam" style="min-width:150px;">
+        <label style="font-size:.82rem;display:flex;align-items:center;gap:.3rem;"><input type="checkbox" id="review-add-promised"> Said they'd leave one</label>
+        <button class="btn" type="submit">Add to list</button>
+      </form>
+      <div id="reviews-list" style="margin-top:1rem;"></div>
     </section>
 
     <!-- THURSDAY WEEKENDER -->
@@ -1836,6 +1851,101 @@
   }
 
   document.getElementById('bookacall-refresh-btn').addEventListener('click', refreshBookACallStatus);
+
+  // ---------- GOOGLE REVIEWS (Emily) ----------
+  const reviewsList = document.getElementById('reviews-list');
+  const REVIEW_LABEL = { 'to-ask':'To ask', asked:'Asked', 'followed-up':'Followed up', reviewed:'Reviewed ✓', skip:'Not asking' };
+  async function loadReviews(){
+    if (!reviewsList) return;
+    try {
+      const r = await fetch('/api/machine-status?job=data&file=reviews&t=' + Date.now());
+      if (!r.ok) { reviewsList.innerHTML = '<div class="empty-hint">Could not load the review list.</div>'; return; }
+      const data = await r.json();
+      const link = data.reviewLink || 'https://tinyurl.com/review-oritandscott';
+      const draftFor = (c) => {
+        const hi = c.greeting || String(c.name || '').split(/\s+/)[0];
+        if (c.status === 'asked') return `Hi ${hi}! It's Orit & Scott, just a gentle nudge in case our note got buried. If you have two minutes, a quick Google review would mean the world to us: ${link} No pressure at all, and thank you either way!`;
+        return c.promised
+          ? `Hi ${hi}! It's Orit & Scott. We hope you're loving your home! When we wrapped up you mentioned you'd share a Google review, and we'd be so grateful if you have two minutes for it now. It's how families moving to the Valley find us: ${link} Thank you so much, and we're always here if you need anything for the house!`
+          : `Hi ${hi}! It's Orit & Scott. We were just thinking about you and hope you're loving your home. If you have two minutes, would you share a quick Google review about working with us? Reviews are how families moving to the Valley find us, and yours would mean so much: ${link} Thank you, and let us know anytime we can help with anything home-related!`;
+      };
+      (data.clients || []).forEach(c => { c.draft = draftFor(c); });
+      const clients = (data.clients || []).slice().sort((a,b) => {
+        const rank = x => ({'to-ask':0, asked:1, 'followed-up':2, reviewed:3, skip:4})[x.status] ?? 5;
+        return rank(a) - rank(b) || (a.priority||9) - (b.priority||9) || a.name.localeCompare(b.name);
+      });
+      const today = new Date();
+      const due = c => (c.status === 'asked' && c.askedAt && (today - new Date(c.askedAt)) / 864e5 >= 14);
+      const waiting = clients.filter(c => c.status === 'to-ask' || due(c)).length;
+      const badge = document.getElementById('reviews-nav-badge');
+      if (badge) { badge.textContent = waiting; badge.style.display = waiting ? '' : 'none'; }
+      window.__reviewsWaiting = waiting;
+      document.getElementById('reviews-summary').textContent =
+        `${data.googleCount || '?'} reviews on Google · ${data.googleRating || ''}★ · checked ${data.googleCheckedAt || ''}`;
+      reviewsList.innerHTML = clients.length ? '' : '<div class="empty-hint">No one on the list yet. Add past clients above who haven\'t left a Google review.</div>';
+      clients.forEach(c => {
+        const row = document.createElement('div');
+        row.className = 'row-card';
+        row.style.alignItems = 'flex-start';
+        if (c.status === 'reviewed' || c.status === 'skip') row.style.opacity = '.55';
+        row.innerHTML = `
+          <div style="flex:1;">
+            <div class="client-name">${escapeHtml(c.name)} ${c.promised ? '<span style="color:#E0B24F;font-size:.75rem;">★ said they would</span>' : ''}</div>
+            ${c.note ? `<div class="client-note">${escapeHtml(c.note)}</div>` : ''}
+            <div class="row-time mono" style="margin-top:.3rem;">${REVIEW_LABEL[c.status] || c.status}${c.askedAt ? ' · asked ' + escapeHtml(c.askedAt) : ''}${due(c) ? ' · <b style="color:var(--stamp-red)">time for a gentle follow-up</b>' : ''}</div>
+            ${(c.status === 'to-ask' || due(c)) ? `<div style="margin-top:.5rem;padding:.55rem .7rem;border:1px dashed var(--line);border-radius:4px;font-size:.85rem;white-space:pre-wrap;">${escapeHtml(c.draft || '')}</div>` : ''}
+          </div>
+          <div style="display:flex;flex-direction:column;gap:.4rem;align-items:flex-end;">
+            ${(c.status === 'to-ask' || due(c)) ? `<button class="btn review-copy-btn" type="button" data-id="${escapeHtml(c.id)}">Copy message</button>` : ''}
+            ${c.status === 'to-ask' ? `<button class="btn btn-ghost review-set-btn" type="button" data-id="${escapeHtml(c.id)}" data-status="asked">Asked</button>` : ''}
+            ${due(c) ? `<button class="btn btn-ghost review-set-btn" type="button" data-id="${escapeHtml(c.id)}" data-status="followed-up">Followed up</button>` : ''}
+            ${c.status !== 'reviewed' ? `<button class="btn btn-ghost review-set-btn" type="button" data-id="${escapeHtml(c.id)}" data-status="reviewed" style="font-size:.78rem;padding:.4rem .7rem;">They reviewed ✓</button>` : ''}
+            ${c.status === 'to-ask' ? `<button class="btn-text review-set-btn" type="button" data-id="${escapeHtml(c.id)}" data-status="skip">Don't ask</button>` : ''}
+          </div>`;
+        row.dataset.draft = c.draft || '';
+        reviewsList.appendChild(row);
+      });
+    } catch (e) {
+      reviewsList.innerHTML = '<div class="empty-hint">Could not load the review list.</div>';
+    }
+  }
+  if (reviewsList) {
+    reviewsList.addEventListener('click', async (e) => {
+      const copy = e.target.closest('.review-copy-btn');
+      if (copy) {
+        const text = copy.closest('.row-card').dataset.draft;
+        try { await navigator.clipboard.writeText(text); copy.textContent = 'Copied ✓'; }
+        catch (err) { copy.textContent = 'Select the text to copy'; }
+        setTimeout(() => { copy.textContent = 'Copy message'; }, 2500);
+        return;
+      }
+      const set = e.target.closest('.review-set-btn');
+      if (!set) return;
+      set.disabled = true;
+      try {
+        const r = await fetch('/api/save-project', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ resource: 'reviews', id: set.dataset.id, status: set.dataset.status }) });
+        if (!r.ok) { const d = await r.json().catch(() => ({})); alert(d.error || 'Could not save.'); set.disabled = false; return; }
+        loadReviews();
+      } catch (err) { alert('Could not save.'); set.disabled = false; }
+    });
+    document.getElementById('review-add-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('review-add-name').value.trim();
+      if (!name) return;
+      const btn = e.target.querySelector('button[type=submit]');
+      btn.disabled = true;
+      try {
+        const r = await fetch('/api/save-project', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ resource: 'reviews', add: { name, greeting: document.getElementById('review-add-greeting').value.trim(),
+            promised: document.getElementById('review-add-promised').checked } }) });
+        if (!r.ok) { const d = await r.json().catch(() => ({})); alert(d.error || 'Could not add.'); return; }
+        e.target.reset();
+        loadReviews();
+      } catch (err) { alert('Could not add.'); } finally { btn.disabled = false; }
+    });
+    loadReviews();
+  }
 
   // ---------- BLOG DRAFTS ----------
   const draftsList = document.getElementById('drafts-list');
@@ -5070,7 +5180,7 @@
                dow === 4 ? 'Weekender recipients check' : null, dow === 6 ? 'Saturday jokes' : null ],
       dana:  [ 'On call: scripts, comments & fact-checks' ],
       marco: [ 'Watching 2 active listings: Fremont & Hazel', dow === 1 ? 'MLS activity → Navigator at 10 AM' : null ],
-      emily: [ 'Home anniversaries check' ],
+      emily: [ 'Home anniversaries check', 'Google review follow-ups' ],
       jonah: [ 'Getting set up' ]
     };
   }
@@ -5079,7 +5189,7 @@
     return ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(d);
   }
   const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  let asks = {sara:0, marco:0};
+  let asks = {sara:0, marco:0, emily:0};
   async function loadAsks(){
     try{
       const r = await fetch('/api/machine-status?job=data&file=prospecting-inbox&t=' + Date.now());
@@ -5087,6 +5197,14 @@
       const notes = await r.json();
       const list = Array.isArray(notes) ? notes : [];
       asks.sara = list.filter(n => n.topic !== 'tracker' && ['needs-you','needs-build'].includes(n.status)).length;
+      try {
+        const rv = await fetch('/api/machine-status?job=data&file=reviews&t=' + Date.now());
+        if (rv.ok) {
+          const d = await rv.json(); const now = new Date();
+          asks.emily = (d.clients || []).filter(c => c.status === 'to-ask' ||
+            (c.status === 'asked' && c.askedAt && (now - new Date(c.askedAt)) / 864e5 >= 14)).length;
+        }
+      } catch (e) {}
       try {
         const dr = await fetch('/api/list-drafts');
         if (dr.ok) asks.sara += ((await dr.json()).drafts || []).length;
@@ -5097,7 +5215,7 @@
   }
   function render(){
     const today = plan(phxDow());
-    const total = asks.sara + asks.marco;
+    const total = asks.sara + asks.marco + asks.emily;
     document.getElementById('hq-tags').innerHTML = AGENTS.map(a => {
       const [x,y] = POS[a.id];
       const doing = (today[a.id] || []).filter(Boolean)[0] || 'Off shift';
@@ -5119,7 +5237,7 @@
     const b = e.target.closest('.hq-tag'); if (!b) return;
     const id = b.dataset.id;
     const target = (id === 'sara' || id === 'marco') && (asks[id] || 0) ? (id === 'marco' ? 'escrow-tracker' : 'prospecting')
-      : ({avi:'today', sara:'prospecting', marco:'navigator', dana:'video-production-mtp', emily:'anniversaries', jonah:'masterlist'})[id];
+      : ({avi:'today', sara:'prospecting', marco:'navigator', dana:'video-production-mtp', emily:'reviews', jonah:'masterlist'})[id];
     const el = document.getElementById(target); if (el) el.scrollIntoView({behavior:'smooth', block:'start'});
   });
   render();

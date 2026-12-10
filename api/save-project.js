@@ -63,6 +63,8 @@ const FILES = {
   navdismiss: 'data/nav-dismissed.json',
   // Events panel RSVPs, edited by hand on the dashboard (see handleEvents).
   events: 'data/events.json',
+  // Emily's Google review tracker: { resource: 'reviews', id, status, note? }
+  reviews: 'data/reviews.json',
 };
 
 // Events panel: add or edit one guest's RSVP by hand -- how they answered
@@ -413,7 +415,7 @@ export default async function handler(req, res) {
 
     const resource = (req.body || {}).resource;
     if (!FILES[resource]) {
-      return res.status(400).json({ error: "resource must be 'project', 'openhouse', 'prospect', 'hotlist', 'inbox', 'navdismiss' or 'events'." });
+      return res.status(400).json({ error: "resource must be 'project', 'openhouse', 'prospect', 'hotlist', 'inbox', 'navdismiss', 'events' or 'reviews'." });
     }
     const filePath = FILES[resource];
 
@@ -428,6 +430,31 @@ export default async function handler(req, res) {
     }
     if (resource === 'events') {
       return await handleEvents(req, res, ghHeaders);
+    }
+    if (resource === 'reviews') {
+      const { id, status, note, add } = req.body || {};
+      const ok = ['to-ask', 'asked', 'followed-up', 'reviewed', 'skip'];
+      if (add && add.name) {
+        const { parsed, sha, contentsUrl } = await readJsonFile(ghHeaders, filePath);
+        parsed.clients = parsed.clients || [];
+        const name = str(add.name, 120);
+        const newId = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) + '-' + Date.now().toString(36).slice(-4);
+        const c = { id: newId, name, greeting: str(add.greeting || '', 80), note: str(add.note || '', 300),
+          promised: !!add.promised, priority: add.promised ? 1 : 2, status: 'to-ask', updatedAt: new Date().toISOString().slice(0, 10) };
+        parsed.clients.push(c);
+        await writeJsonFile(ghHeaders, contentsUrl, sha, parsed, 'Reviews: add a client');
+        return res.status(200).json({ ok: true, client: c });
+      }
+      if (!id || !ok.includes(status)) return res.status(400).json({ error: 'id and a valid status are required.' });
+      const { parsed, sha, contentsUrl } = await readJsonFile(ghHeaders, filePath);
+      const c = (parsed.clients || []).find((x) => x.id === id);
+      if (!c) return res.status(404).json({ error: 'No such client in the review tracker.' });
+      c.status = status;
+      c.updatedAt = new Date().toISOString().slice(0, 10);
+      if (status === 'asked' && !c.askedAt) c.askedAt = c.updatedAt;
+      if (typeof note === 'string') c.note = note.slice(0, 300);
+      await writeJsonFile(ghHeaders, contentsUrl, sha, parsed, `Reviews: status -> ${status}`);
+      return res.status(200).json({ ok: true, client: c });
     }
     if (resource === 'navdismiss') {
       const id = str((req.body || {}).id, 80);
