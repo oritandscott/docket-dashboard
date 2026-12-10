@@ -1,4 +1,4 @@
-export const config = { maxDuration: 120 };
+export const config = { maxDuration: 300 };
 
 // Called by the dashboard's "Blog Drafts" panel. Talks to the Docket Blog
 // Bridge WordPress plugin using a shared secret header instead of the
@@ -73,24 +73,31 @@ async function handlePublish(req, res, WP_SITE_URL, DOCKET_SHARED_SECRET) {
 // Sara reviews the waiting drafts: keep & refresh, or skip. Advice only --
 // nothing changes in WordPress from this.
 async function handleReview(req, res, WP_SITE_URL, DOCKET_SHARED_SECRET) {
+  const out = await reviewCore(WP_SITE_URL, DOCKET_SHARED_SECRET);
+  if (out.error) return res.status(502).json(out);
+  return res.status(200).json(out);
+}
+
+async function reviewCore(WP_SITE_URL, DOCKET_SHARED_SECRET) {
   const key = process.env.ANTHROPIC_API_KEY;
-  if (!key) return res.status(500).json({ error: 'ANTHROPIC_API_KEY is not set.' });
+  if (!key) return { error: 'ANTHROPIC_API_KEY is not set.' };
   const base = WP_SITE_URL.replace(/\/$/, '');
   const dr = await fetch(`${base}/wp-json/docket/v1/list-drafts`, { headers: { 'X-Docket-Secret': DOCKET_SHARED_SECRET } });
-  if (!dr.ok) return res.status(502).json({ error: 'Could not reach WordPress' });
+  if (!dr.ok) return { error: 'Could not reach WordPress' };
   const drafts = (await dr.json()).drafts || [];
   let published = [];
   try {
     const pr = await fetch(`${base}/wp-json/wp/v2/posts?per_page=60&status=publish&_fields=title`);
     if (pr.ok) published = (await pr.json()).map((p) => (p.title && p.title.rendered) || '').filter(Boolean);
   } catch (e) {}
-  if (!drafts.length) return res.status(200).json({ reviews: [] });
+  if (!drafts.length) return { reviews: [], total: 0 };
   const today = new Date().toISOString().slice(0, 10);
   const prompt = `You are Sara, blog editor for Orit & Scott (The Oasis Team, Keller Williams Realty Phoenix). Their blog's goal is bringing in NEW CLIENTS through Google search, especially people planning to move to Phoenix / Arizona, plus Phoenix-area buyers and sellers. Today is ${today}.
 
 Review each unpublished draft below and decide:
-- "refresh": the topic is still worth publishing (evergreen or still timely, good client intent, not a duplicate of a published post). It will be rewritten with current facts.
+- "refresh": the topic is still worth publishing (evergreen or still timely, good client intent, not a duplicate of a published post). It will be rewritten with current facts and new paid images, so be selective.
 - "skip": dated news, weak client intent, or duplicates a published post.
+Be strict about duplicates: many drafts are the same weekly market-update story with different numbers. Among drafts that cover the same core subject, keep at most ONE (the strongest angle) and skip the rest, saying which draft it duplicates. Keep only drafts you would genuinely be proud to publish for bringing in new clients.
 
 Published posts:\n${published.map((t) => '- ' + t).join('\n') || '(none)'}
 
@@ -110,12 +117,37 @@ Call the save_review tool once, with one entry for EVERY draft listed (${drafts.
       messages: [{ role: 'user', content: prompt }],
     }),
   });
-  if (!r.ok) return res.status(502).json({ error: 'Sara could not review right now.', detail: (await r.text()).slice(0, 300) });
+  if (!r.ok) return { error: 'Sara could not review right now.', detail: (await r.text()).slice(0, 300) };
   const d = await r.json();
   const use = (d.content || []).find((b) => b.type === 'tool_use');
   const reviews = (use && use.input && Array.isArray(use.input.reviews)) ? use.input.reviews : [];
-  if (!reviews.length) return res.status(502).json({ error: 'Sara\'s review came back empty. Try again.' });
-  return res.status(200).json({ reviews, total: drafts.length });
+  if (!reviews.length) return { error: 'Sara\'s review came back empty. Try again.' };
+  const known = new Set(drafts.map((x) => Number(x.id)));
+  return { reviews: reviews.filter((x) => known.has(Number(x.id))), total: drafts.length };
+}
+
+// Sara cleans up on her own: reviews, moves every "skip" to the WordPress
+// Trash (restorable for 30 days), then reviews the next batch (WordPress
+// lists 20 at a time) until nothing more to skip. No images are made here.
+async function handleCleanup(req, res, WP_SITE_URL, DOCKET_SHARED_SECRET) {
+  const base = WP_SITE_URL.replace(/\/$/, '');
+  const started = Date.now();
+  const keep = {}, skipped = [];
+  for (let round = 0; round < 6 && Date.now() - started < 200000; round++) {
+    const out = await reviewCore(WP_SITE_URL, DOCKET_SHARED_SECRET);
+    if (out.error) { if (round === 0) return res.status(502).json(out); break; }
+    const skips = out.reviews.filter((r) => r.verdict === 'skip');
+    out.reviews.filter((r) => r.verdict === 'refresh').forEach((r) => { keep[r.id] = r; });
+    if (!skips.length) break;
+    for (const r of skips) {
+      const t = await fetch(`${base}/wp-json/docket/v1/trash-draft`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Docket-Secret': DOCKET_SHARED_SECRET },
+        body: JSON.stringify({ postId: Number(r.id) }),
+      });
+      if (t.ok) skipped.push(r);
+    }
+  }
+  return res.status(200).json({ kept: Object.values(keep), skipped });
 }
 
 export default async function handler(req, res) {
@@ -129,6 +161,9 @@ export default async function handler(req, res) {
 
     if (req.method === 'GET') {
       return await handleList(req, res, WP_SITE_URL, DOCKET_SHARED_SECRET);
+    }
+    if (req.method === 'POST' && req.body && req.body.action === 'cleanup') {
+      return await handleCleanup(req, res, WP_SITE_URL, DOCKET_SHARED_SECRET);
     }
     if (req.method === 'POST' && req.body && req.body.action === 'review') {
       return await handleReview(req, res, WP_SITE_URL, DOCKET_SHARED_SECRET);

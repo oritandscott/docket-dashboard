@@ -1182,7 +1182,7 @@
       <img class="channel-banner" src="assets/banner-ghostwriter-oasis-blog.jpg" alt="The Oasis Blog">
       <div class="panel-sub">Sara's blog writer. Every Tuesday morning, Ghostwriter researches a trending topic, writes a draft and makes its images with Higgsfield. Nothing goes live until you tap Publish.</div>
       <button class="btn btn-ghost" id="refresh-drafts-btn" type="button">Check for drafts</button>
-      <button class="btn btn-ghost" id="review-drafts-btn" type="button" title="Sara reads every waiting draft and says which to refresh and which to skip">Ask Sara to review drafts</button>
+      <button class="btn btn-ghost" id="review-drafts-btn" type="button" title="Sara reads every waiting draft, keeps only the best one per topic, and moves the rest to the WordPress Trash (restorable for 30 days). No images are made.">Let Sara clean up drafts</button>
       <form class="inline-form" id="request-topic-form" style="margin-top:.8rem;">
         <input type="text" id="request-topic-input" placeholder="Write about a specific topic…" style="flex:1;min-width:200px;">
         <button class="btn" type="submit" id="request-topic-btn">Write it</button>
@@ -2017,19 +2017,21 @@
   }
   document.getElementById('review-drafts-btn').addEventListener('click', async (e) => {
     const btn = e.target;
-    btn.disabled = true; btn.textContent = 'Sara is reviewing…';
+    if (!confirm('Sara will review every waiting draft, keep only the best one per topic, and move the rest to the WordPress Trash (you can restore them there for 30 days). No images are made. Go ahead?')) return;
+    btn.disabled = true; btn.textContent = 'Sara is cleaning up…';
     try {
-      const resp = await fetch('/api/list-drafts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'review' }) });
+      const resp = await fetch('/api/list-drafts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'cleanup' }) });
       const data = await resp.json().catch(() => ({}));
-      if (!resp.ok) { alert(data.error || 'Sara could not review right now.'); return; }
+      if (!resp.ok) { alert(data.error || 'Sara could not finish the clean-up right now.'); return; }
       lastReview = {};
-      (data.reviews || []).forEach(r => { lastReview[r.id] = r; });
+      (data.kept || []).forEach(r => { lastReview[r.id] = r; });
       try { localStorage.setItem('saraDraftReview', JSON.stringify(lastReview)); } catch (err) {}
-      showReview();
+      requestTopicStatus.innerHTML = `<div style="background:rgba(95,174,115,.15);border-left:4px solid var(--stamp-green);padding:.6rem .8rem;font-size:.9rem;"><b>✓ Clean-up finished.</b> Sara kept ${(data.kept || []).length} draft${(data.kept || []).length === 1 ? '' : 's'} worth refreshing and moved ${(data.skipped || []).length} to the WordPress Trash. Her reasons are on each kept draft below. Tap <b>Refresh</b> on one when you're ready (that's when images are made).</div>`;
+      loadDrafts();
     } catch (err) {
       alert('Something went wrong reaching Sara.');
     } finally {
-      btn.disabled = false; btn.textContent = 'Ask Sara to review drafts';
+      btn.disabled = false; btn.textContent = 'Let Sara clean up drafts';
     }
   });
   try { lastReview = JSON.parse(localStorage.getItem('saraDraftReview') || '{}') || {}; } catch (err) { lastReview = {}; }
