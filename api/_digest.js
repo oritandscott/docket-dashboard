@@ -19,6 +19,10 @@
 // would mean a GitHub commit -- and a Vercel redeploy -- every morning).
 
 const DASHBOARD_URL = 'https://docket-dashboard-two.vercel.app';
+// Oasis HQ office picture shown at the top of the email. A smaller copy of
+// assets/oasis-hq-office.jpg; middleware.js lets this one file through the
+// password gate so email apps can load it.
+const HQ_IMAGE_URL = `${DASHBOARD_URL}/assets/oasis-hq-office-email.jpg`;
 const BOOKACALL_FORM_ID = '1420zf0e7MpsflMaM7KScrTaozxVxQP12cfPfvItJd08';
 const RECIPIENTS = ['oritandscott@gmail.com', 'scott@oasisgroupaz.com'];
 const TZ = 'America/Phoenix';
@@ -919,6 +923,7 @@ function buildEmail({ book, yt, drafts, cal, nav, ann, weather }, now) {
 
   const html = `<!doctype html><html><body style="margin:0;padding:0;background:${C.bg};">
   <div style="max-width:640px;margin:0 auto;padding:24px 20px;">
+    <a href="${esc(DASHBOARD_URL)}" style="display:block;margin:0 0 18px;"><img src="${esc(HQ_IMAGE_URL)}" width="600" alt="Oasis HQ: your AI team at their desks" style="display:block;width:100%;max-width:600px;height:auto;border:0;border-radius:8px;"></a>
     <div style="font:600 12px Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:${C.accent};">Docket Dashboard</div>
     <h1 style="margin:4px 0 8px;font:700 34px Georgia,serif;color:${C.red};">Your Morning Digest</h1>
     ${p(esc(intro))}
