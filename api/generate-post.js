@@ -128,7 +128,21 @@ export default async function handler(req, res) {
       return res.status(500).json({ error: 'Missing one or more required environment variables.' });
     }
 
-    const requestedTopic = (req.body && typeof req.body.topic === 'string') ? req.body.topic.trim() : '';
+    const refresh = (req.body && req.body.refresh && req.body.refresh.title) ? req.body.refresh : null;
+    const requestedTopic = refresh
+      ? `A fresh, updated version of an earlier unpublished draft titled "${String(refresh.title).slice(0, 200)}" (summary: ${String(refresh.excerpt || '').slice(0, 400)}). Keep its core subject, but update every fact and number with today's data, sharpen it for today's Google searches about it, and write it new -- do not reuse old wording`
+      : (req.body && typeof req.body.topic === 'string') ? req.body.topic.trim() : '';
+
+    // Everything already published on the blog (public WordPress API): so
+    // Sara never repeats a published topic and can link to related posts.
+    let published = [];
+    try {
+      const pr = await fetch(`${WP_SITE_URL.replace(/\/$/, '')}/wp-json/wp/v2/posts?per_page=60&status=publish&_fields=title,link,date`);
+      if (pr.ok) published = (await pr.json()).map((p) => ({ title: decodeHtmlEntities((p.title && p.title.rendered) || ''), link: p.link })).filter((p) => p.title && p.link);
+    } catch (e) { /* proceed without */ }
+    const publishedInstruction = published.length
+      ? `\n\nAlready PUBLISHED on the blog (never write a near-duplicate of these; where one is genuinely related, link to it once with a natural anchor text -- this internal linking helps Google):\n${published.map((p) => `- ${p.title} | ${p.link}`).join('\n')}`
+      : '';
 
     // Topic choice is driven by search demand: what people across the US are
     // typing into Google right now (Google autocomplete, most-searched first),
@@ -171,9 +185,10 @@ export default async function handler(req, res) {
       ? `\n\nHard rule: your last two posts were "${lastTwoTitles[0]}" and "${lastTwoTitles[1]}". If those are the same core story (e.g. both about the same market shift), you MUST pick a different core topic today, even if you believe that story is still the most important one. Save it for later once it's not been the lead two days running.`
       : '';
 
-    const historyInstruction = recentTitles.length > 0
+    const historyInstructionBase = recentTitles.length > 0
       ? `\n\nRecently covered (most recent first):\n${recentTitles.map((t) => `- ${t}`).join('\n')}\n\nDon't just restate one of these. If the biggest story today is genuinely the same underlying trend as a recent post, find a new angle, a new data point, or a different implication (e.g. what it means for sellers vs. buyers, a specific city within the metro, financing implications) rather than writing a near-duplicate. If there's a different story that matters today, prefer that.${capInstruction}`
       : '';
+    const historyInstruction = historyInstructionBase + publishedInstruction;
 
     const topicRule = requestedTopic
       ? `Write the post about this specific topic, exactly as requested: "${requestedTopic}". Use web search to find current, real facts and data to support it -- do not invent statistics.`
