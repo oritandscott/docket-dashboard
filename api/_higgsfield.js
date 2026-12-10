@@ -1,4 +1,4 @@
-// Higgsfield image generation for Ghostwriter (Sara's blog posts).
+// Higgsfield image generation for Ghostwriter (Sara's blog posts). Redeployed Dec 10 to pick up HF_API_KEY.
 // Uses the single HF_API_KEY from Vercel, or the older two-part
 // HF_API_KEY_ID + HF_API_KEY_SECRET. Never logs the key.
 
