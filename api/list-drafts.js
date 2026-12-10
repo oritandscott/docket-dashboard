@@ -117,7 +117,6 @@ Call the save_review tool once, with one entry for EVERY draft listed (${drafts.
   if (!reviews.length) return res.status(502).json({ error: 'Sara\'s review came back empty. Try again.' });
   return res.status(200).json({ reviews, total: drafts.length });
 }
-}
 
 export default async function handler(req, res) {
   try {
