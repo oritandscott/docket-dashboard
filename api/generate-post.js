@@ -1,4 +1,4 @@
-// Runs on a daily schedule (see vercel.json). Researches a trending real
+// Runs once a week (Tuesdays, 7 AM Phoenix -- see vercel.json). Sara's job on the Oasis HQ team. Researches a trending real
 // estate topic, drafts a post in The Oasis Team's voice, and saves it to
 // WordPress as a DRAFT for human review. Nothing is ever published
 // automatically.
@@ -181,6 +181,12 @@ Hard rules:
 - Never write anything that could be read as politically partisan or politically leaning in any direction.
 - Never give specific legal or financial advice; you can describe options and point readers to talk to a professional.
 - Never describe a neighborhood, school, or area in terms of who "belongs" there or use language that could raise Fair Housing concerns. Describe places by amenities, price, commute, lifestyle features only.
+- Always write "Orit & Scott" in that order. The brokerage is always "Keller Williams Realty Phoenix" (never KW East Valley or any other name).
+- Never claim "Top 2%" or any unverifiable ranking. If an honor fits naturally, the only one to use is: named a PHOENIX Magazine 2026 Top 50 Agent, out of almost 40,000 agents.
+- Never make Arizona, Phoenix, Scottsdale or any Valley city sound like a bad place to live -- no heat complaints or "dry heat" jokes. Celebrate the area (sunsets, golf, patios, hiking, the lifestyle).
+- Never say referred vendors or resources are "vetted in advance", and never recommend digital staging.
+- Every statistic, price, rate, tax figure or law you state must come from something you found in web search during this run, and name its source in the sentence (e.g. "according to the Cromford Report"). If you can't verify a number, leave it out.
+- Image placeholder descriptions must describe generic lifestyle or concept scenes (e.g. family on a patio at sunset, moving boxes in a bright kitchen). Never describe a specific real address, listing, landmark-identifiable private home, or a real identifiable person.
 - ${topicRule}
 - ${focusInstruction}
 - Target length: 700-900 words.
