@@ -156,6 +156,12 @@ export async function runAlerts(req, res) {
     // Test mode (&test=1, from the workflow's "Run workflow" test box): sends
     // one sample booking alert and one sample comment alert, marked TEST, so
     // Orit & Scott can set up filters/VIP. Touches no real data or state.
+    // &test=sarah sends only the quiet Sarah sample (no loud alerts).
+    if (req.query && req.query.test === 'sarah') {
+      const sv = sarahEmail({ id: 'test', title: 'TEST: Sample topic from Moving to Georgia', at: now.toISOString() });
+      await sendQuiet({ ...sv, subject: `[TEST] ${sv.subject}` });
+      return res.status(200).json({ ok: true, test: 'sarah', sent: 1 });
+    }
     if (req.query && req.query.test === '1') {
       const at = now.toISOString();
       const b = bookingEmail({ at, email: '', fields: [{ label: 'Name', value: 'TEST Sample Buyer' }, { label: 'Message', value: 'This is a test alert from Dana. No action needed.' }] });
