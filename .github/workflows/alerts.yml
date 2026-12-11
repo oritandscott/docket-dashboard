@@ -1,7 +1,7 @@
 # Dana · Instant alerts: pings the Docket every 30 minutes so a new
 # Book-A-Call entry or YouTube comment gets its own loud email right away.
 # Plain HTTP call: no Claude, no AI tokens, fits GitHub's free Actions minutes.
-# Needs one repo secret: DOCKET_SHARED_SECRET (same value as in Vercel).
+# Needs the repo secret ALERTS_SECRET (same value as the Vercel env var).
 name: Instant alerts
 on:
   schedule:
@@ -14,7 +14,7 @@ jobs:
     steps:
       - name: Check for new bookings and comments
         env:
-          SECRET: ${{ secrets.DOCKET_SHARED_SECRET }}
+          SECRET: ${{ secrets.ALERTS_SECRET }}
         run: |
           curl -sS --fail-with-body --max-time 90 \
             -H "x-docket-secret: $SECRET" \

@@ -4,7 +4,8 @@
 // Called as /api/machine-status?job=alerts by .github/workflows/alerts.yml
 // (every 30 minutes, free GitHub Actions; no Claude, no AI tokens). Any other
 // plain HTTP scheduler (e.g. cron-job.org every 10-15 min) can call it too.
-// Auth: header x-docket-secret must equal DOCKET_SHARED_SECRET.
+// Auth: header x-docket-secret must equal ALERTS_SECRET (Vercel env var; same
+// value is the GitHub Actions secret ALERTS_SECRET).
 //
 // READ-ONLY toward YouTube and the form: never replies or contacts anyone.
 // It only emails the team inboxes (same Resend setup as the digest).
@@ -95,7 +96,7 @@ function commentEmail(c, cm) {
 const settle = (p) => p.then((v) => ({ ok: true, ...v }), (e) => ({ ok: false, error: e.message || 'unknown error' }));
 
 export async function runAlerts(req, res) {
-  const secret = process.env.DOCKET_SHARED_SECRET;
+  const secret = process.env.ALERTS_SECRET;
   if (!secret || req.headers['x-docket-secret'] !== secret) return res.status(401).json({ error: 'Unauthorized' });
   res.setHeader('Cache-Control', 'no-store');
 
