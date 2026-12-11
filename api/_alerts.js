@@ -54,6 +54,10 @@ async function loadSarah(win) {
 }
 
 const send = (email) => sendViaResend({ ...email, from: process.env.ALERTS_FROM || undefined });
+// Sarah topic emails are NOT leads, so they come from a different, quiet
+// sender (not a VIP): only real leads and comments get the big alarm.
+const TOPICS_FROM = process.env.TOPICS_FROM || 'Dana Topic Watch <topics@send.oasisarizonaliving.com>';
+const sendQuiet = (email) => sendViaResend({ ...email, from: TOPICS_FROM });
 
 function gh() {
   const token = process.env.GITHUB_TOKEN;
@@ -128,7 +132,7 @@ function sarahEmail(v) {
   const when = fmt(new Date(v.at), { weekday: 'long', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
   const html = wrap(`
     <div style="background:#b8862b;color:#fff;padding:24px 22px;text-align:center;">
-      <div style="font:900 28px/1.15 Arial,sans-serif;">🎬 NEW TOPIC FROM SARAH MASLOWSKI</div>
+      <div style="font:900 28px/1.15 Arial,sans-serif;">🎬 New topic from Sarah Maslowski</div>
       <div style="font:15px Arial,sans-serif;margin-top:6px;opacity:.95;">Moving to Georgia · posted ${esc(when)} (Arizona time)</div>
     </div>
     <div style="padding:20px 22px;">
@@ -136,7 +140,7 @@ function sarahEmail(v) {
       ${button(url, 'Watch her video', '#ee1c25')}
       <p style="font-size:16px;line-height:1.5;margin:16px 0 0;">Want a Phoenix version? Tell Dana in the DANA thread ("script it for Phoenix") and she'll build the blueprint with Arizona and Greater Phoenix context.</p>
     </div>`);
-  return { subject: `🎬 New Sarah Maslowski topic: “${v.title}”`, html };
+  return { subject: `New Sarah Maslowski topic: “${v.title}”`, html };
 }
 
 const settle = (p) => p.then((v) => ({ ok: true, ...v }), (e) => ({ ok: false, error: e.message || 'unknown error' }));
@@ -159,7 +163,7 @@ export async function runAlerts(req, res) {
       await send({ ...b, subject: `[TEST] ${b.subject}` });
       await send({ ...c, subject: `[TEST] ${c.subject}` });
       const sv = sarahEmail({ id: 'test', title: 'TEST: Sample topic from Moving to Georgia', at });
-      await send({ ...sv, subject: `[TEST] ${sv.subject}` });
+      await sendQuiet({ ...sv, subject: `[TEST] ${sv.subject}` });
       return res.status(200).json({ ok: true, test: true, sent: 3 });
     }
 
@@ -177,7 +181,7 @@ export async function runAlerts(req, res) {
     }));
     if (sarah.ok) sarah.videos.forEach((v) => {
       const key = `sarah:${v.id}`;
-      if (!seen[key]) queue.push({ key, at: v.at, booking: false, email: sarahEmail(v) });
+      if (!seen[key]) queue.push({ key, at: v.at, booking: false, quiet: true, email: sarahEmail(v) });
     });
     // Bookings first, then oldest first.
     queue.sort((a, b) => (Number(b.booking) - Number(a.booking)) || (new Date(a.at) - new Date(b.at)));
@@ -188,7 +192,7 @@ export async function runAlerts(req, res) {
       // two days of items the digest already covered.
       if (firstRun) { seen[item.key] = item.at; continue; }
       if (sent >= MAX_PER_RUN) break;
-      try { await send(item.email); seen[item.key] = item.at; sent += 1; }
+      try { await (item.quiet ? sendQuiet : send)(item.email); seen[item.key] = item.at; sent += 1; }
       catch (_) { failed += 1; }
     }
 
