@@ -146,8 +146,18 @@ function sarahEmail(v) {
 const settle = (p) => p.then((v) => ({ ok: true, ...v }), (e) => ({ ok: false, error: e.message || 'unknown error' }));
 
 export async function runAlerts(req, res) {
+  // Two ways in: the GitHub Actions button (x-docket-secret = ALERTS_SECRET),
+  // or Vercel's own cron in vercel.json (every 15 min; same rule as the
+  // digest: Bearer CRON_SECRET if set, else Vercel's cron user-agent).
+  // GitHub's 30-minute schedule never fired, so Vercel cron is the timer.
   const secret = process.env.ALERTS_SECRET;
-  if (!secret || req.headers['x-docket-secret'] !== secret) return res.status(401).json({ error: 'Unauthorized' });
+  const viaButton = !!secret && req.headers['x-docket-secret'] === secret;
+  const cronSecret = process.env.CRON_SECRET;
+  const viaCron = cronSecret
+    ? req.headers['authorization'] === `Bearer ${cronSecret}`
+    : String(req.headers['user-agent'] || '').startsWith('vercel-cron');
+  if (!viaButton && !viaCron) return res.status(401).json({ error: 'Unauthorized' });
+  if (viaCron && req.query && req.query.test) return res.status(400).json({ error: 'Test mode is for the button only' });
   res.setHeader('Cache-Control', 'no-store');
 
   try {

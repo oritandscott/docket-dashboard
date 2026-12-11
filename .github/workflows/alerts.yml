@@ -5,8 +5,9 @@
 # "Run workflow" with "test" checked sends two sample alerts marked [TEST].
 name: Instant alerts
 on:
-  schedule:
-    - cron: '*/30 * * * *'
+  # The timer is now Vercel's cron (vercel.json, every 15 min). GitHub's
+  # schedule never fired for this repo, so this workflow is just the
+  # "Run workflow" test button.
   workflow_dispatch:
     inputs:
       test:
