@@ -1,17 +1,10 @@
 {
   "schedule": [
     {
-      "id": "mxhgad6j0zldn",
+      "id": "mxivqia87knxr",
       "time": "09:00",
-      "title": "Thursday Sphere Contacts outreach",
-      "date": "2026-12-10",
-      "source": "automation"
-    },
-    {
-      "id": "mxhgad6ji4qfq",
-      "time": "13:00",
-      "title": "Weekender — Mailchimp send (1PM)",
-      "date": "2026-12-10",
+      "title": "Sphere Calls / Open House Day",
+      "date": "2026-12-11",
       "source": "automation"
     }
   ],
