@@ -26,6 +26,14 @@ export default async function handler(req, res) {
     return runDigest(req, res);
   }
 
+  // Instant Book-A-Call and YouTube comment alerts (api/_alerts.js, Dana).
+  // Called every 30 minutes by .github/workflows/alerts.yml with the
+  // x-docket-secret header; no AI involved.
+  if (req.query && req.query.job === 'alerts') {
+    const { runAlerts } = await import('./_alerts.js');
+    return runAlerts(req, res);
+  }
+
   // Dispatches to api/_calendar.js: today's calendar events grouped by KW
   // office, for the dashboard's Today panel. Merged in here rather than
   // given its own file to stay under Vercel Hobby's 12-function cap. Called
