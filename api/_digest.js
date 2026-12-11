@@ -1,7 +1,8 @@
 // Daily Dashboard Digest -- builds and emails one morning summary of anything
 // new in the Docket Dashboard: Book-A-Call form entries, YouTube comments on
 // both channels, new Ghostwriter blog drafts, and the next few days of Google
-// Calendar (every calendar the account can see).
+// Calendar (every calendar the account can see), plus a "Team needs you"
+// list at the top of anything the AI team is waiting on Orit & Scott for.
 //
 // Lives in api/_digest.js (underscore-prefixed, so Vercel does NOT count it as
 // a serverless function -- this repo sits at exactly 12) and is invoked from
@@ -626,6 +627,42 @@ async function loadAnniversaries(now) {
   return { upcoming };
 }
 
+// ---------- section: Team needs you (Oasis HQ agents) ----------
+//
+// data/team-needs.json is a plain list the AI team (Sara, Dana, Marco, Emily,
+// Jonah, Avi) edits through GitHub when they are waiting on Orit & Scott:
+//   [{ "id": "dana-2026-12-11-thumbnail", "agent": "Dana",
+//      "need": "Pick a thumbnail for video 019", "since": "2026-12-11" }]
+// An agent adds an entry when it gets stuck on them and deletes it once it is
+// answered. Data-only commits don't redeploy (vercel.json), and this reads the
+// file live from GitHub, so a change shows up in the next morning's digest.
+
+const TEAM_AGENTS = ['Avi', 'Sara', 'Dana', 'Marco', 'Emily', 'Jonah'];
+
+async function loadTeamNeeds(now) {
+  const { readDataText } = await import('./_data.js');
+  const list = JSON.parse(await readDataText('team-needs'));
+  if (!Array.isArray(list)) throw new Error('team-needs.json is not a list');
+  const todayISO = phoenixDateISO(now);
+  const [ty, tm, td] = todayISO.split('-').map(Number);
+  const todayUTC = Date.UTC(ty, tm - 1, td);
+  const needs = list
+    .filter((n) => n && n.need)
+    .map((n) => {
+      const since = /^\d{4}-\d{2}-\d{2}/.test(String(n.since || '')) ? String(n.since).slice(0, 10) : null;
+      let days = null;
+      if (since) {
+        const [y, m, d] = since.split('-').map(Number);
+        days = Math.max(0, Math.round((todayUTC - Date.UTC(y, m - 1, d)) / 86400000));
+      }
+      const agent = TEAM_AGENTS.find((a) => a.toLowerCase() === String(n.agent || '').trim().toLowerCase()) || String(n.agent || 'Team').trim();
+      return { agent, need: String(n.need), since, days };
+    })
+    // Oldest first: the longest wait is the one most likely being missed.
+    .sort((a, b) => (b.days ?? -1) - (a.days ?? -1) || a.agent.localeCompare(b.agent));
+  return { needs };
+}
+
 // ---------- section: Weather (Phoenix, via the National Weather Service) ----------
 //
 // Free, no API key. Two calls: /points/{lat},{lon} resolves the forecast
@@ -902,7 +939,22 @@ function renderAnniversaries(r) {
   return html + `<ol style="margin:6px 0 6px 22px;padding:0;">${rows}</ol>` + p(link(`${DASHBOARD_URL}/#anniversaries`, 'Open Home Anniversaries'));
 }
 
-function buildEmail({ book, yt, drafts, cal, nav, ann, weather }, now) {
+function renderTeamNeeds(r) {
+  if (!r.ok) return h2('Team needs you') + problem('the team needs list', r.error);
+  if (r.needs.length === 0) return h2('Team needs you') + muted('Nothing waiting on you from the team this morning.');
+  const rows = r.needs.map((n) => {
+    let when = '';
+    if (n.since) {
+      const label = new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric' }).format(new Date(`${n.since}T12:00:00Z`));
+      when = n.days === 0 ? 'since today' : n.days === 1 ? `since yesterday, ${label}` : `since ${label}, ${n.days} days`;
+    }
+    return `<li style="margin:3px 0;font:14px/1.45 Arial,sans-serif;"><strong>${esc(n.agent)}:</strong> ${esc(n.need)}${when ? ` <span style="color:${C.muted};">(${esc(when)})</span>` : ''}</li>`;
+  }).join('');
+  return h2(`Team needs you: ${r.needs.length} waiting`) + `<ul style="margin:6px 0 6px 22px;padding:0;">${rows}</ul>` +
+    p("Answer in that agent's thread in Oasis HQ and they will clear it.", `color:${C.muted};font-size:13px;`);
+}
+
+function buildEmail({ book, yt, drafts, cal, nav, ann, weather, needs }, now) {
   const newBook = book.ok ? book.entries.length : 0;
   const newComments = yt.ok ? yt.channels.reduce((n, c) => n + (c.ok ? c.comments.length : 0), 0) : 0;
   const newDrafts = drafts.ok ? drafts.fresh.length : 0;
@@ -927,6 +979,7 @@ function buildEmail({ book, yt, drafts, cal, nav, ann, weather }, now) {
     <div style="font:600 12px Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:${C.accent};">Docket Dashboard</div>
     <h1 style="margin:4px 0 8px;font:700 34px Georgia,serif;color:${C.red};">Your Morning Digest</h1>
     ${p(esc(intro))}
+    ${needs ? renderTeamNeeds(needs) : ''}
     ${sections.join('\n')}
     <p style="margin:32px 0 0;font:12px Arial,sans-serif;color:${C.muted};border-top:1px solid ${C.line};padding-top:12px;">
       Sent automatically each morning by your Docket Dashboard. It only reads; it never replies, dismisses, or contacts anyone. ${link(DASHBOARD_URL, 'Open the dashboard')}</p>
@@ -984,7 +1037,7 @@ export async function runDigest(req, res) {
       const { moveTodayBox } = await import('./_ltsheet.js');
       return { note: await moveTodayBox({ today: now.getTime() }) };
     });
-    const [book, yt, drafts, cal, nav, ann, weather] = await Promise.all([
+    const [book, yt, drafts, cal, nav, ann, weather, needs] = await Promise.all([
       safe(() => loadBookACall(win)),
       safe(() => loadYouTube(win)),
       safe(() => loadDrafts(win)),
@@ -992,8 +1045,9 @@ export async function runDigest(req, res) {
       safe(() => loadNavigator(win, now)),
       safe(() => loadAnniversaries(now)),
       safe(() => loadWeather()),
+      safe(() => loadTeamNeeds(now)),
     ]);
-    const email = buildEmail({ book, yt, drafts, cal, nav, ann, weather }, now);
+    const email = buildEmail({ book, yt, drafts, cal, nav, ann, weather, needs }, now);
     const sent = await sendViaResend(email);
     return res.status(200).json({
       ok: true,
@@ -1007,6 +1061,7 @@ export async function runDigest(req, res) {
         weather: weather.ok ? `ok (today ${weather.today.high}°/${weather.today.low}°, ${weather.week.length}-day outlook)` : weather.error,
         navigator: nav.ok ? `ok (${nav.navigators.filter((x) => x.ok).length}/${nav.navigators.length} pages read)` : nav.error,
         anniversaries: ann.ok ? `ok (${ann.upcoming.length} in 30 days)` : ann.error,
+        teamNeeds: needs.ok ? `ok (${needs.needs.length} open)` : needs.error,
       },
       ...sent,
     });
