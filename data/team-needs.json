@@ -1,1 +1,8 @@
-[]
+[
+  {
+    "id": "avi-2026-12-11-sidebar-cleanup",
+    "agent": "Avi",
+    "need": "Sidebar cleanup, step 1 (15 min): archive the 102 finished chats. Say \"start the sidebar cleanup\" when you have time.",
+    "since": "2026-12-11"
+  }
+]
