@@ -1015,3 +1015,6 @@ export async function runDigest(req, res) {
 
 // Exported for local testing only.
 export const __test = { digestWindow, buildEmail, parseNavigatorPage };
+
+// Reused by api/_alerts.js (instant Book-A-Call and YouTube comment alerts).
+export { loadBookACall, loadYouTube, sendViaResend, esc, fmt, BOOKACALL_FORM_ID, DASHBOARD_URL };
