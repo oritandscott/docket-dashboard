@@ -103,6 +103,18 @@ export async function runAlerts(req, res) {
   try {
     const now = new Date();
     const win = { start: new Date(now.getTime() - LOOKBACK_MS), end: new Date(now.getTime() + 60 * 1000) };
+    // Test mode (&test=1, from the workflow's "Run workflow" test box): sends
+    // one sample booking alert and one sample comment alert, marked TEST, so
+    // Orit & Scott can set up filters/VIP. Touches no real data or state.
+    if (req.query && req.query.test === '1') {
+      const at = now.toISOString();
+      const b = bookingEmail({ at, email: '', fields: [{ label: 'Name', value: 'TEST Sample Buyer' }, { label: 'Message', value: 'This is a test alert from Dana. No action needed.' }] });
+      const c = commentEmail({ label: 'Moving to Phoenix', anchor: 'comments-channel2' }, { id: 'test', videoId: 'test', author: '@TestViewer', text: 'TEST: This is a sample comment so you can set up your alerts.', at, videoTitle: 'Sample video' });
+      await sendViaResend({ ...b, subject: `[TEST] ${b.subject}` });
+      await sendViaResend({ ...c, subject: `[TEST] ${c.subject}` });
+      return res.status(200).json({ ok: true, test: true, sent: 2 });
+    }
+
     const [book, yt, st] = await Promise.all([settle(loadBookACall(win)), settle(loadYouTube(win)), readState()]);
     const { seen, firstRun } = st;
 

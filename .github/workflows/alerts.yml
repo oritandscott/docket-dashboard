@@ -2,11 +2,17 @@
 # Book-A-Call entry or YouTube comment gets its own loud email right away.
 # Plain HTTP call: no Claude, no AI tokens, fits GitHub's free Actions minutes.
 # Needs the repo secret ALERTS_SECRET (same value as the Vercel env var).
+# "Run workflow" with "test" checked sends two sample alerts marked [TEST].
 name: Instant alerts
 on:
   schedule:
     - cron: '*/30 * * * *'
   workflow_dispatch:
+    inputs:
+      test:
+        description: 'Send two sample [TEST] alerts instead of checking'
+        type: boolean
+        default: false
 jobs:
   ping:
     runs-on: ubuntu-latest
@@ -15,7 +21,8 @@ jobs:
       - name: Check for new bookings and comments
         env:
           SECRET: ${{ secrets.ALERTS_SECRET }}
+          TEST: ${{ github.event.inputs.test == 'true' && '&test=1' || '' }}
         run: |
           curl -sS --fail-with-body --max-time 90 \
             -H "x-docket-secret: $SECRET" \
-            "https://docket-dashboard-two.vercel.app/api/machine-status?job=alerts"
+            "https://docket-dashboard-two.vercel.app/api/machine-status?job=alerts${TEST}"
