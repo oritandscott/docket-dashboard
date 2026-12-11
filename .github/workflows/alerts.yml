@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       test:
-        description: 'Send two sample [TEST] alerts instead of checking'
+        description: 'Send three sample [TEST] alerts instead of checking'
         type: boolean
         default: false
 jobs:

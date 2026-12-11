@@ -1,5 +1,6 @@
-// Instant alerts (Dana) -- one loud email per new Book-A-Call entry and per
-// new YouTube comment, so nothing waits for the 7:35 AM digest.
+// Instant alerts (Dana) -- one loud email per new Book-A-Call entry, per
+// new YouTube comment and per new Sarah Maslowski (Moving to Georgia) video,
+// so nothing waits for the 7:35 AM digest.
 //
 // Called as /api/machine-status?job=alerts by .github/workflows/alerts.yml
 // (every 30 minutes, free GitHub Actions; no Claude, no AI tokens). Any other
@@ -26,6 +27,32 @@ const KEEP_MS = 72 * 60 * 60 * 1000;
 const MAX_PER_RUN = 15; // safety valve against a flood
 // Separate sender from the digest (needs a domain verified in Resend), so
 // Orit & Scott can make ONLY alerts a loud VIP. Unset = digest's sender.
+// Topic watch (Orit & Scott, 2026-12-11): Sarah Maslowski's "Moving to
+// Georgia" channel picks great topics. A new long-form video gets its own
+// alert so Dana can offer a Phoenix version. Public RSS feed, no API key.
+const SARAH_CHANNEL_ID = 'UCXF5moLtqo_Bzv7c4OH_zRQ';
+
+async function loadSarah(win) {
+  const r = await fetch(`https://www.youtube.com/feeds/videos.xml?channel_id=${SARAH_CHANNEL_ID}`);
+  if (!r.ok) throw new Error(`YouTube feed answered ${r.status}`);
+  const xml = await r.text();
+  const pick = (e, re) => ((e.match(re) || [])[1] || '').trim();
+  const unxml = (t) => t.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+  const entries = xml.split('<entry>').slice(1).map((e) => ({
+    id: pick(e, /<yt:videoId>([^<]+)</),
+    title: unxml(pick(e, /<title>([^<]*)</)),
+    at: pick(e, /<published>([^<]+)</),
+  })).filter((v) => v.id && v.at && new Date(v.at) >= win.start && new Date(v.at) < win.end);
+  // Skip Shorts: /shorts/<id> answers 200 for a Short and redirects otherwise.
+  const videos = [];
+  for (const v of entries) {
+    let isShort = false;
+    try { isShort = (await fetch(`https://www.youtube.com/shorts/${v.id}`, { method: 'HEAD', redirect: 'manual' })).status === 200; } catch (_) {}
+    if (!isShort) videos.push(v);
+  }
+  return { videos };
+}
+
 const send = (email) => sendViaResend({ ...email, from: process.env.ALERTS_FROM || undefined });
 
 function gh() {
@@ -96,6 +123,22 @@ function commentEmail(c, cm) {
   return { subject: `💬 New YouTube comment from ${cm.author}: “${short}”`, html };
 }
 
+function sarahEmail(v) {
+  const url = `https://www.youtube.com/watch?v=${v.id}`;
+  const when = fmt(new Date(v.at), { weekday: 'long', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  const html = wrap(`
+    <div style="background:#b8862b;color:#fff;padding:24px 22px;text-align:center;">
+      <div style="font:900 28px/1.15 Arial,sans-serif;">🎬 NEW TOPIC FROM SARAH MASLOWSKI</div>
+      <div style="font:15px Arial,sans-serif;margin-top:6px;opacity:.95;">Moving to Georgia · posted ${esc(when)} (Arizona time)</div>
+    </div>
+    <div style="padding:20px 22px;">
+      <div style="font:700 21px/1.3 Arial,sans-serif;">“${esc(v.title)}”</div>
+      ${button(url, 'Watch her video', '#ee1c25')}
+      <p style="font-size:16px;line-height:1.5;margin:16px 0 0;">Want a Phoenix version? Tell Dana in the DANA thread ("script it for Phoenix") and she'll build the blueprint with Arizona and Greater Phoenix context.</p>
+    </div>`);
+  return { subject: `🎬 New Sarah Maslowski topic: “${v.title}”`, html };
+}
+
 const settle = (p) => p.then((v) => ({ ok: true, ...v }), (e) => ({ ok: false, error: e.message || 'unknown error' }));
 
 export async function runAlerts(req, res) {
@@ -115,10 +158,12 @@ export async function runAlerts(req, res) {
       const c = commentEmail({ label: 'Moving to Phoenix', anchor: 'comments-channel2' }, { id: 'test', videoId: 'test', author: '@TestViewer', text: 'TEST: This is a sample comment so you can set up your alerts.', at, videoTitle: 'Sample video' });
       await send({ ...b, subject: `[TEST] ${b.subject}` });
       await send({ ...c, subject: `[TEST] ${c.subject}` });
-      return res.status(200).json({ ok: true, test: true, sent: 2 });
+      const sv = sarahEmail({ id: 'test', title: 'TEST: Sample topic from Moving to Georgia', at });
+      await send({ ...sv, subject: `[TEST] ${sv.subject}` });
+      return res.status(200).json({ ok: true, test: true, sent: 3 });
     }
 
-    const [book, yt, st] = await Promise.all([settle(loadBookACall(win)), settle(loadYouTube(win)), readState()]);
+    const [book, yt, sarah, st] = await Promise.all([settle(loadBookACall(win)), settle(loadYouTube(win)), settle(loadSarah(win)), readState()]);
     const { seen, firstRun } = st;
 
     const queue = [];
@@ -130,6 +175,10 @@ export async function runAlerts(req, res) {
       const key = `yt:${cm.id}`;
       if (!seen[key]) queue.push({ key, at: cm.at, booking: false, email: commentEmail(c, cm) });
     }));
+    if (sarah.ok) sarah.videos.forEach((v) => {
+      const key = `sarah:${v.id}`;
+      if (!seen[key]) queue.push({ key, at: v.at, booking: false, email: sarahEmail(v) });
+    });
     // Bookings first, then oldest first.
     queue.sort((a, b) => (Number(b.booking) - Number(a.booking)) || (new Date(a.at) - new Date(b.at)));
 
@@ -150,6 +199,7 @@ export async function runAlerts(req, res) {
     return res.status(200).json({
       ok: true, firstRun, sent, failed, waiting: firstRun ? 0 : queue.length - sent,
       bookACall: book.ok ? 'ok' : book.error,
+      sarah: sarah.ok ? 'ok' : sarah.error,
       youtube: yt.ok ? yt.channels.map((c) => `${c.label}: ${c.ok ? 'ok' : c.error}`).join('; ') : yt.error,
     });
   } catch (err) {
