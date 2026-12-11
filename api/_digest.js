@@ -936,10 +936,12 @@ function buildEmail({ book, yt, drafts, cal, nav, ann, weather }, now) {
 
 // ---------- sending ----------
 
-async function sendViaResend({ subject, html }) {
+async function sendViaResend({ subject, html, from: fromOverride }) {
   const key = process.env.RESEND_API_KEY;
   if (!key) throw new Error('RESEND_API_KEY is not set');
-  const from = process.env.DIGEST_FROM || 'Docket Dashboard <onboarding@resend.dev>';
+  // Instant alerts pass their own sender (ALERTS_FROM) so they can be a VIP
+  // without making the daily digest loud too.
+  const from = fromOverride || process.env.DIGEST_FROM || 'Docket Dashboard <onboarding@resend.dev>';
   const send = (to) => fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },

@@ -24,6 +24,9 @@ const STATE_PATH = 'data/alert-state.json';
 const LOOKBACK_MS = 48 * 60 * 60 * 1000;
 const KEEP_MS = 72 * 60 * 60 * 1000;
 const MAX_PER_RUN = 15; // safety valve against a flood
+// Separate sender from the digest (needs a domain verified in Resend), so
+// Orit & Scott can make ONLY alerts a loud VIP. Unset = digest's sender.
+const send = (email) => sendViaResend({ ...email, from: process.env.ALERTS_FROM || undefined });
 
 function gh() {
   const token = process.env.GITHUB_TOKEN;
@@ -110,8 +113,8 @@ export async function runAlerts(req, res) {
       const at = now.toISOString();
       const b = bookingEmail({ at, email: '', fields: [{ label: 'Name', value: 'TEST Sample Buyer' }, { label: 'Message', value: 'This is a test alert from Dana. No action needed.' }] });
       const c = commentEmail({ label: 'Moving to Phoenix', anchor: 'comments-channel2' }, { id: 'test', videoId: 'test', author: '@TestViewer', text: 'TEST: This is a sample comment so you can set up your alerts.', at, videoTitle: 'Sample video' });
-      await sendViaResend({ ...b, subject: `[TEST] ${b.subject}` });
-      await sendViaResend({ ...c, subject: `[TEST] ${c.subject}` });
+      await send({ ...b, subject: `[TEST] ${b.subject}` });
+      await send({ ...c, subject: `[TEST] ${c.subject}` });
       return res.status(200).json({ ok: true, test: true, sent: 2 });
     }
 
@@ -136,7 +139,7 @@ export async function runAlerts(req, res) {
       // two days of items the digest already covered.
       if (firstRun) { seen[item.key] = item.at; continue; }
       if (sent >= MAX_PER_RUN) break;
-      try { await sendViaResend(item.email); seen[item.key] = item.at; sent += 1; }
+      try { await send(item.email); seen[item.key] = item.at; sent += 1; }
       catch (_) { failed += 1; }
     }
 
