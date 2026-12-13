@@ -360,11 +360,15 @@
   .lt-today{position:absolute;top:36px;bottom:0;width:35px;border-left:2px solid #000;border-right:2px solid #000;pointer-events:none;z-index:2;}
   .lt-foot{font-size:.72rem;color:var(--ink-soft);margin-top:.55rem;}
   .lt-section{font-weight:800;letter-spacing:.08em;color:var(--gold);margin:.2rem 0 .5rem;}
-  .od-list{display:flex;flex-direction:column;gap:.45rem;}
-  .od-row{display:flex;gap:1rem;align-items:baseline;flex-wrap:wrap;border:1px solid var(--line);border-radius:6px;padding:.55rem .8rem;}
-  .od-name{font-weight:800;min-width:230px;}
-  .od-meta{font-size:.78rem;color:var(--ink-soft);width:270px;flex-shrink:0;}
-  .od-note{flex:1;min-width:220px;}
+  .od-table{width:100%;border-collapse:collapse;font-size:.9rem;}
+  .od-table th{text-align:left;font-size:.7rem;letter-spacing:.08em;color:var(--ink-soft);font-weight:700;padding:.35rem .6rem;border-bottom:1px solid var(--line);}
+  .od-table td{padding:.5rem .6rem;border-bottom:1px solid var(--line);vertical-align:top;}
+  .od-table td.od-name{font-weight:800;white-space:nowrap;}
+  .od-table td.od-side{white-space:nowrap;font-weight:700;color:#C9C9CF;}
+  .od-table td.od-side.buyer{color:#7FA6FF;}
+  .od-table td.od-price{white-space:nowrap;font-family:var(--mono, monospace);}
+  .od-table td.od-dim{color:var(--ink-soft);}
+  .od-wrap{overflow-x:auto;}
   .lt-cmd{margin-top:1.3rem;border-top:1px solid var(--line);padding-top:1rem;}
   @media (max-width:600px){.lt-id{flex-basis:92px;width:92px;}.lt-legend{margin-left:0;}}
 
@@ -1005,7 +1009,7 @@
       <div class="lt-ondeck" style="margin-top:1.4rem;">
         <div class="subhead lt-section">ON DECK</div>
         <div class="panel-sub" style="margin:0 0 .6rem;">Possible clients we're staying close to. Not active yet, so they stay off the Google Sheet until they are.</div>
-        <div class="od-list" id="od-list"><div class="empty-hint">Loading&hellip;</div></div>
+        <div id="od-list"><div class="empty-hint">Loading&hellip;</div></div>
       </div>
 
       <div class="lt-cmd">
@@ -3554,10 +3558,16 @@
       const resp = await fetch('/api/machine-status?job=data&file=on-deck&t=' + Date.now());
       const list = await resp.json();
       if (!resp.ok || !Array.isArray(list)) throw new Error((list && list.error) || `HTTP ${resp.status}`);
-      box.innerHTML = list.length ? list.map(p => `<div class="od-row">
-          <span class="od-name">${escapeHtml(p.names || '')}</span>
-          <span class="od-meta">${escapeHtml([p.area, p.type, p.timing].filter(Boolean).join(' · '))}</span>
-          <span class="od-note">${escapeHtml(p.note || '')}</span></div>`).join('')
+      const dash = '<span class="od-dim">&mdash;</span>';
+      box.innerHTML = list.length ? `<div class="od-wrap"><table class="od-table"><thead><tr>
+          <th>CLIENT</th><th>SIDE</th><th>ADDRESS</th><th>PRICE POINT</th><th>TIMING</th><th>NOTES</th></tr></thead><tbody>` +
+        list.map(p => `<tr>
+          <td class="od-name">${escapeHtml(p.names || '')}</td>
+          <td class="od-side${/buyer/i.test(p.side || '') ? ' buyer' : ''}">${escapeHtml(p.side || '')}</td>
+          <td>${p.address ? escapeHtml(p.address) : dash}</td>
+          <td class="od-price">${p.price ? escapeHtml(p.price) : dash}</td>
+          <td>${p.timing ? escapeHtml(p.timing) : dash}</td>
+          <td>${escapeHtml(p.note || '')}</td></tr>`).join('') + '</tbody></table></div>'
         : '<div class="empty-hint">No one on deck right now.</div>';
     } catch (e) {
       box.innerHTML = `<div class="empty-hint">Couldn't load On Deck: ${escapeHtml(e.message)}</div>`;
