@@ -259,6 +259,7 @@
   .hq-tag .hq-doing{display:block;font-size:clamp(.55rem,.7vw,.72rem);color:#CFCFD3;margin-top:.2rem;}
   .hq-tag .hq-dot{position:absolute;left:.55rem;top:.6rem;width:.5rem;height:.5rem;border-radius:50%;}
   .hq-tag .hq-ask{display:inline-block!important;margin-top:.25rem;background:#E0B24F;color:#16120A;border-radius:999px;padding:.05rem .45rem;font-size:clamp(.5rem,.62vw,.66rem);font-weight:700;}
+  .hq-roster{display:block;width:100%;height:auto;border-radius:10px;margin-top:.7rem;}
   .hq-bar{display:flex;flex-wrap:wrap;gap:.6rem 1.2rem;align-items:center;justify-content:space-between;margin-top:.7rem;font-size:.85rem;color:#B8B8BD;}
   .hq-bar a{color:var(--gold);}
   @media (max-width:760px){.hq-tag .hq-doing{display:none;}}
@@ -837,6 +838,7 @@
         <img src="assets/oasis-hq-office.jpg" alt="Oasis HQ office with the six AI agents at their desks">
         <div id="hq-tags"></div>
       </div>
+      <img class="hq-roster" src="assets/oasis-team-roster.jpg" alt="The Oasis HQ team roster: Avi, Sara, Dana, Marco, Emily, Jonah and Erika" loading="lazy">
       <div class="hq-bar">
         <span id="hq-summary">Talk to the whole team through Avi (the "Avi — Oasis HQ" project in Claude).</span>
         <a href="https://claude.ai/artifact/BudhvPFD1xLJ13D19WPYdh" target="_blank" rel="noopener">Full roster &amp; job cards ↗</a>
@@ -5206,14 +5208,17 @@
 <script>
 /* OASIS HQ: who is doing what today, and who has a question for Orit & Scott. */
 (function(){
-  const POS = {avi:[33.4,34.5],marco:[54.2,38.5],sara:[39,51.5],dana:[31.6,70.5],jonah:[48.9,75.5],emily:[61.7,68.5]};
+  // [x center %, top %] of each name tag on the office picture (v7, 4:3), placed
+  // next to each person's desk without covering anyone's face.
+  const POS = {avi:[25,38],marco:[50,20],emily:[71,18],dana:[29,48.5],sara:[32,79],jonah:[47,86],erika:[69,85]};
   const AGENTS = [
     {id:'avi',  name:'Avi',  role:'Dir Ops',            color:'#C9A15D'},
     {id:'marco',name:'Marco',role:'Txn Mgmt',           color:'#5FAE73'},
     {id:'sara', name:'Sara', role:'Marketing & Leads',  color:'#E0B24F'},
     {id:'dana', name:'Dana', role:'YouTube & Intel',    color:'#CC5C42'},
     {id:'jonah',name:'Jonah',role:'Finance',            color:'#6FD3E0'},
-    {id:'emily',name:'Emily',role:'Clients for Life',   color:'#7FC8B7'}
+    {id:'emily',name:'Emily',role:'Clients for Life',   color:'#7FC8B7'},
+    {id:'erika',name:'Erika',role:'Personal Assistant', color:'#B49BE8'}
   ];
   // What each agent is scheduled to do, by Phoenix weekday (0 = Sun).
   function plan(dow){
@@ -5226,7 +5231,8 @@
       dana:  [ 'On call: scripts, comments & fact-checks' ],
       marco: [ 'Watching 2 active listings: Fremont & Hazel', dow === 1 ? 'MLS activity → Navigator at 10 AM' : null ],
       emily: [ 'Home anniversaries check', 'Google review follow-ups' ],
-      jonah: [ 'Getting set up' ]
+      jonah: [ 'Getting set up' ],
+      erika: [ 'On call: home, travel, tech & errands' ]
     };
   }
   function phxDow(){
