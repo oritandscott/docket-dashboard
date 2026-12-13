@@ -98,7 +98,9 @@ export default async function middleware(request) {
 
   // The Oasis HQ picture in the Daily Dashboard Digest email: email apps load
   // it without a cookie, and it holds no client data.
-  if (url.pathname === '/assets/oasis-hq-office-email.jpg') return next();
+  // The team roster picture right under it is let through the same way.
+  if (url.pathname === '/assets/oasis-hq-office-email.jpg' ||
+      url.pathname === '/assets/oasis-team-roster-email.jpg') return next();
 
   // Automations: each of these endpoints verifies its own secret.
   if (request.headers.get('x-docket-secret') || request.headers.get('x-docket-shared-secret')) return next();
