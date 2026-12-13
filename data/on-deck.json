@@ -1,0 +1,8 @@
+[
+  { "id": "john-ma", "names": "John Ma", "type": "Seller + buyer", "note": "Possible seller, and buyer of rentals.", "timing": "2027", "since": "2026-12-13" },
+  { "id": "brower", "names": "Cindy & Myron Brower", "type": "Seller + buyer", "note": "May sell and buy again. Monte Vista listing cancelled 12/1/26.", "timing": "2027", "since": "2026-12-13" },
+  { "id": "rosenberg", "names": "Taylor & David Rosenberg", "area": "Paradise Valley", "type": "New contact", "note": "Contacted 12/12/26. Referred by Cindy Brower.", "timing": "", "since": "2026-12-12" },
+  { "id": "chalifoux", "names": "Jim Chalifoux", "type": "Seller", "note": "Said a while back he might sell in January.", "timing": "Jan 2027", "since": "2026-12-13" },
+  { "id": "rahimzadeh", "names": "Kavon & Jess Rahimzadeh", "area": "Phoenix + Flagstaff", "type": "Seller x2 + referral out", "note": "May sell their Coral Gables place in Phoenix and move to Charlotte, NC (referral set up), then sell their Flagstaff place (referral set up).", "timing": "", "since": "2026-12-13" },
+  { "id": "bernhardt", "names": "Karen & Mark Bernhardt", "area": "North Scottsdale", "type": "Seller", "note": "Waiting on their answer. May move east and sell their Aire Libre place.", "timing": "", "since": "2026-12-13" }
+]
