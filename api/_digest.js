@@ -23,7 +23,7 @@ const DASHBOARD_URL = 'https://docket-dashboard-two.vercel.app';
 // Oasis HQ office picture shown at the top of the email. A smaller copy of
 // assets/oasis-hq-office.jpg; middleware.js lets this one file through the
 // password gate so email apps can load it.
-const HQ_IMAGE_URL = `${DASHBOARD_URL}/assets/oasis-hq-office-email.jpg`;
+const HQ_IMAGE_URL = `${DASHBOARD_URL}/assets/oasis-hq-office-email-v7.jpg`;
 // Team roster (all seven agents), shown right under the office picture. Also
 // let through the password gate in middleware.js.
 const ROSTER_IMAGE_URL = `${DASHBOARD_URL}/assets/oasis-team-roster-email.jpg`;
