@@ -65,6 +65,9 @@ const FILES = {
   events: 'data/events.json',
   // Emily's Google review tracker: { resource: 'reviews', id, status, note? }
   reviews: 'data/reviews.json',
+  // Linear Escrow Tracker's ON DECK list: { resource: 'ondeck', id, level?
+  // ('hot'|'warm'|'cool'), followUp? ('YYYY-MM-DD', or '' to clear) }.
+  ondeck: 'data/on-deck.json',
 };
 
 // Events panel: add or edit one guest's RSVP by hand -- how they answered
@@ -368,6 +371,33 @@ async function handleProspect(req, res, ghHeaders) {
   return res.status(200).json({ ok: true, record });
 }
 
+// ON DECK (possible clients): Orit & Scott move a row between Hot / Warm /
+// Cool and set or clear a follow-up date. Due follow-ups show in the
+// morning digest's "Team needs you" (api/_digest.js).
+const OD_LEVELS = ['hot', 'warm', 'cool'];
+async function handleOnDeck(req, res, ghHeaders) {
+  const { parsed, contentsUrl, sha } = await readJsonFile(ghHeaders, FILES.ondeck);
+  const list = Array.isArray(parsed) ? parsed : [];
+  const body = req.body || {};
+  const row = list.find((r) => r.id === body.id);
+  if (!row) return res.status(404).json({ error: 'Not on the On Deck list.' });
+  const changes = [];
+  if (body.level !== undefined) {
+    if (!OD_LEVELS.includes(body.level)) return res.status(400).json({ error: "level must be 'hot', 'warm' or 'cool'." });
+    row.level = body.level;
+    changes.push(body.level);
+  }
+  if (body.followUp !== undefined) {
+    const f = String(body.followUp || '');
+    if (f && !/^\d{4}-\d{2}-\d{2}$/.test(f)) return res.status(400).json({ error: 'followUp must be a date (YYYY-MM-DD) or empty.' });
+    row.followUp = f;
+    changes.push(f ? `follow up ${f}` : 'follow-up done');
+  }
+  if (!changes.length) return res.status(400).json({ error: 'Nothing to change.' });
+  await writeJsonFile(ghHeaders, contentsUrl, sha, list, `On Deck: ${row.names} -> ${changes.join(', ')}`);
+  return res.status(200).json({ ok: true, record: row });
+}
+
 function uid() {
   return 'proj-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 }
@@ -415,7 +445,7 @@ export default async function handler(req, res) {
 
     const resource = (req.body || {}).resource;
     if (!FILES[resource]) {
-      return res.status(400).json({ error: "resource must be 'project', 'openhouse', 'prospect', 'hotlist', 'inbox', 'navdismiss', 'events' or 'reviews'." });
+      return res.status(400).json({ error: "resource must be 'project', 'openhouse', 'prospect', 'hotlist', 'inbox', 'navdismiss', 'events', 'reviews' or 'ondeck'." });
     }
     const filePath = FILES[resource];
 
@@ -430,6 +460,9 @@ export default async function handler(req, res) {
     }
     if (resource === 'events') {
       return await handleEvents(req, res, ghHeaders);
+    }
+    if (resource === 'ondeck') {
+      return await handleOnDeck(req, res, ghHeaders);
     }
     if (resource === 'reviews') {
       const { id, status, note, add } = req.body || {};
