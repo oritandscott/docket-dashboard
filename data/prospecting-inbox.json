@@ -1204,9 +1204,9 @@
     "text": "From Marco (via Avi, Dec 10): 4007 E Agave Rd (Phoenix) has CLOSED — mark its Navigator CLOSED. 7802 E Monte Vista Rd (Scottsdale) listing was CANCELLED (Orit & Scott hope to re-list in spring 2027) — mark its Navigator CANCELLED.",
     "topic": "tracker",
     "dictated": false,
-    "status": "open",
+    "status": "done",
     "createdAt": "2026-12-10T08:14:57.000Z",
-    "updatedAt": "2026-12-15T07:24:20.076Z",
+    "updatedAt": "2026-12-15T07:24:22.453Z",
     "proposals": [
       {
         "pid": "p-brower-monte-vista-cancel",
@@ -1229,7 +1229,10 @@
         "args": {
           "status": "CANCELLED"
         },
-        "status": "pending"
+        "status": "applied",
+        "result": "Scottsdale home search: status ACTIVE -> CANCELLED Google Sheet Linear Tracker: record not in the live snapshot, not copied.",
+        "navId": "cmt68gapd000004k1y06zuvrv",
+        "decidedAt": "2026-12-15T07:24:22.453Z"
       }
     ],
     "reply": "Thanks, Orit & Scott! 7802 E Monte Vista Rd (Brower, Scottsdale): I proposed marking that Navigator CANCELLED -- it needs your Confirm on the dashboard. Fingers crossed for a strong spring 2027 re-list; when you're ready, just send a note and I'll set it back to ACTIVE.\n4007 E Agave Rd (Barnes, Phoenix): good news, that one's already marked CLOSED -- you confirmed it on Nov 10 -- so there's nothing more to do there.",
