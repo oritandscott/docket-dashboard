@@ -1204,7 +1204,7 @@
     "text": "From Marco (via Avi, Dec 10): 4007 E Agave Rd (Phoenix) has CLOSED — mark its Navigator CLOSED. 7802 E Monte Vista Rd (Scottsdale) listing was CANCELLED (Orit & Scott hope to re-list in spring 2027) — mark its Navigator CANCELLED.",
     "topic": "tracker",
     "dictated": false,
-    "status": "done",
+    "status": "open",
     "createdAt": "2026-12-10T08:14:57.000Z",
     "updatedAt": "2026-12-13T05:15:06.104Z",
     "proposals": [
@@ -1213,6 +1213,16 @@
         "label": "Brower (7802 E Monte Vista Rd, Scottsdale): set status to CANCELLED (hoping to re-list spring 2027)",
         "op": "set_status",
         "match": "Brower Monte Vista",
+        "args": {
+          "status": "CANCELLED"
+        },
+        "status": "pending"
+      },
+      {
+        "pid": "p-brower-search-cancel",
+        "label": "Brower buyer home search (Scottsdale): set status to CANCELLED (no longer looking; On Deck for 2027)",
+        "op": "set_status",
+        "match": "Brower search",
         "args": {
           "status": "CANCELLED"
         },
