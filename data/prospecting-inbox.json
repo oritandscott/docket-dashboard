@@ -1206,7 +1206,7 @@
     "dictated": false,
     "status": "open",
     "createdAt": "2026-12-10T08:14:57.000Z",
-    "updatedAt": "2026-12-13T05:15:06.104Z",
+    "updatedAt": "2026-12-15T07:24:20.076Z",
     "proposals": [
       {
         "pid": "p-brower-monte-vista-cancel",
@@ -1216,7 +1216,10 @@
         "args": {
           "status": "CANCELLED"
         },
-        "status": "pending"
+        "status": "applied",
+        "result": "7802 E. Monte Vista Road, Scottsdale: status ACTIVE -> CANCELLED Google Sheet Linear Tracker: record not in the live snapshot, not copied.",
+        "navId": "cmufp1wm4000004l279zhzm2n",
+        "decidedAt": "2026-12-15T07:24:20.076Z"
       },
       {
         "pid": "p-brower-search-cancel",
