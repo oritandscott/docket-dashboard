@@ -27,7 +27,7 @@ const DASHBOARD_URL = 'https://docket-dashboard-two.vercel.app';
 const HQ_IMAGE_URL = `${DASHBOARD_URL}/assets/oasis-hq-office-email-v8.jpg`;
 // Team roster (all eight agents), shown right under the office picture. Also
 // let through the password gate in middleware.js.
-const ROSTER_IMAGE_URL = `${DASHBOARD_URL}/assets/oasis-team-roster-email-v8.jpg`;
+const ROSTER_IMAGE_URL = `${DASHBOARD_URL}/assets/oasis-team-roster-email-v8b.jpg`;
 const BOOKACALL_FORM_ID = '1420zf0e7MpsflMaM7KScrTaozxVxQP12cfPfvItJd08';
 const RECIPIENTS = ['oritandscott@gmail.com', 'scott@oasisgroupaz.com'];
 const TZ = 'America/Phoenix';
