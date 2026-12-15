@@ -23,10 +23,11 @@ const DASHBOARD_URL = 'https://docket-dashboard-two.vercel.app';
 // Oasis HQ office picture shown at the top of the email. A smaller copy of
 // assets/oasis-hq-office.jpg; middleware.js lets this one file through the
 // password gate so email apps can load it.
-const HQ_IMAGE_URL = `${DASHBOARD_URL}/assets/oasis-hq-office-email-v7.jpg`;
-// Team roster (all seven agents), shown right under the office picture. Also
+// (v8 = all eight agents; older -v7 and plain files stay for past emails.)
+const HQ_IMAGE_URL = `${DASHBOARD_URL}/assets/oasis-hq-office-email-v8.jpg`;
+// Team roster (all eight agents), shown right under the office picture. Also
 // let through the password gate in middleware.js.
-const ROSTER_IMAGE_URL = `${DASHBOARD_URL}/assets/oasis-team-roster-email.jpg`;
+const ROSTER_IMAGE_URL = `${DASHBOARD_URL}/assets/oasis-team-roster-email-v8.jpg`;
 const BOOKACALL_FORM_ID = '1420zf0e7MpsflMaM7KScrTaozxVxQP12cfPfvItJd08';
 const RECIPIENTS = ['oritandscott@gmail.com', 'scott@oasisgroupaz.com'];
 const TZ = 'America/Phoenix';
@@ -979,7 +980,7 @@ function buildEmail({ book, yt, drafts, cal, nav, ann, weather, needs }, now) {
   const html = `<!doctype html><html><body style="margin:0;padding:0;background:${C.bg};">
   <div style="max-width:640px;margin:0 auto;padding:24px 20px;">
     <a href="${esc(DASHBOARD_URL)}" style="display:block;margin:0 0 18px;"><img src="${esc(HQ_IMAGE_URL)}" width="600" alt="Oasis HQ: your AI team at their desks" style="display:block;width:100%;max-width:600px;height:auto;border:0;border-radius:8px;"></a>
-    <a href="${esc(DASHBOARD_URL)}#hq" style="display:block;margin:0 0 18px;"><img src="${esc(ROSTER_IMAGE_URL)}" width="600" alt="Your Oasis HQ team: Avi, Sara, Dana, Marco, Emily, Jonah and Erika" style="display:block;width:100%;max-width:600px;height:auto;border:0;border-radius:8px;"></a>
+    <a href="${esc(DASHBOARD_URL)}#hq" style="display:block;margin:0 0 18px;"><img src="${esc(ROSTER_IMAGE_URL)}" width="600" alt="Your Oasis HQ team: Avi, Sara, Dana, Marco, Emily, Jonah, Erika and Sam" style="display:block;width:100%;max-width:600px;height:auto;border:0;border-radius:8px;"></a>
     <div style="font:600 12px Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:${C.accent};">Docket Dashboard</div>
     <h1 style="margin:4px 0 8px;font:700 34px Georgia,serif;color:${C.red};">Your Morning Digest</h1>
     ${p(esc(intro))}
