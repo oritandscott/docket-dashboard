@@ -384,6 +384,8 @@
   .od-duetag{background:#FFD400;color:#111;font-weight:800;font-size:.68rem;border-radius:3px;padding:.05rem .35rem;margin:0 .3rem;}
   .od-table tr.od-due td{background:rgba(255,212,0,.07);}
   .od-done{margin-left:.3rem;}
+  .od-table td.od-comm{font-weight:700;}
+  .od-table tr.od-total td{font-weight:800;border-top:2px solid var(--line);padding-top:.7rem;color:var(--gold);}
   .lt-cmd{margin-top:1.3rem;border-top:1px solid var(--line);padding-top:1rem;}
   @media (max-width:600px){.lt-id{flex-basis:92px;width:92px;}.lt-legend{margin-left:0;}}
 
@@ -3579,11 +3581,21 @@
     if (!odCache.length) { box.innerHTML = '<div class="empty-hint">No one on deck right now.</div>'; return; }
     const today = odTodayISO();
     const dash = '<span class="od-dim">&mdash;</span>';
-    let h = '<div class="od-wrap"><table class="od-table"><thead><tr><th>LEVEL</th><th>CLIENT</th><th>SIDE</th><th>ADDRESS</th><th>PRICE POINT</th><th>TIMING</th><th>FOLLOW UP</th><th>NOTES</th></tr></thead><tbody>';
+    // Commission: price point x commission %. Default 3%; referrals default
+    // to 0.75% (we keep 25% of the other agent's 3%). A row's own
+    // commissionPct in data/on-deck.json overrides the default.
+    const odPrice = p => Number(String(p.price ?? '').replace(/[^0-9.]/g, '')) || 0;
+    const odPct = p => (p.commissionPct !== undefined && p.commissionPct !== '' && !isNaN(Number(p.commissionPct))) ? Number(p.commissionPct) : (/referral/i.test(p.side || '') ? 0.75 : 3);
+    const odComm = p => Math.round(odPrice(p) * odPct(p) / 100);
+    const money = n => '$' + n.toLocaleString('en-US');
+    let grand = 0;
+    let h = '<div class="od-wrap"><table class="od-table"><thead><tr><th>LEVEL</th><th>CLIENT</th><th>SIDE</th><th>ADDRESS</th><th>PRICE POINT</th><th>COMM %</th><th>LIKELY COMMISSION</th><th>TIMING</th><th>FOLLOW UP</th><th>NOTES</th></tr></thead><tbody>';
     OD_LEVELS.forEach((lv, i) => {
       const rows = odCache.filter(p => (OD_LEVELS.includes(p.level) ? p.level : 'warm') === lv);
       if (!rows.length) return;
-      h += `<tr class="od-group od-${lv}"><td colspan="8">${OD_LEVEL_LABEL[lv]} <span class="od-dim">(${rows.length})</span></td></tr>`;
+      const sub = rows.reduce((s, p) => s + odComm(p), 0);
+      grand += sub;
+      h += `<tr class="od-group od-${lv}"><td colspan="6">${OD_LEVEL_LABEL[lv]} <span class="od-dim">(${rows.length})</span></td><td class="od-price">${sub ? money(sub) : ''}</td><td colspan="3"></td></tr>`;
       rows.forEach(p => {
         const due = p.followUp && p.followUp <= today;
         h += `<tr class="${/referral/i.test(p.side || '') ? 'referral' : /buyer/i.test(p.side || '') ? 'buyer' : 'seller'}${due ? ' od-due' : ''}" data-od="${escapeHtml(p.id)}">
@@ -3591,12 +3603,15 @@
           <td class="od-name">${escapeHtml(p.names || '')}</td>
           <td class="od-side">${escapeHtml(p.side || '')}</td>
           <td>${p.address ? escapeHtml(p.address) : dash}</td>
-          <td class="od-price">${p.price ? escapeHtml(p.price) : dash}</td>
+          <td class="od-price">${odPrice(p) ? money(odPrice(p)) : dash}</td>
+          <td class="od-price">${odPct(p)}%</td>
+          <td class="od-price od-comm">${odPrice(p) ? money(odComm(p)) : dash}</td>
           <td>${p.timing ? escapeHtml(p.timing) : dash}</td>
           <td class="od-fu"><input type="date" class="od-date" value="${escapeHtml(p.followUp || '')}" title="Follow-up reminder date">${due ? '<span class="od-duetag">DUE</span>' : ''}${p.followUp ? '<button type="button" class="od-btn od-done" data-od-done title="Followed up: clear the reminder">Done</button>' : ''}</td>
           <td>${escapeHtml(p.note || '')}</td></tr>`;
       });
     });
+    h += `<tr class="od-total"><td colspan="6">TOTAL ON DECK (likely commission)</td><td class="od-price">${money(grand)}</td><td colspan="3"></td></tr>`;
     box.innerHTML = h + '</tbody></table></div>';
   }
   async function odSave(id, change){
