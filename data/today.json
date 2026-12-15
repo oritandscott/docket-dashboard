@@ -1,5 +1,20 @@
 {
-  "schedule": [],
+  "schedule": [
+    {
+      "id": "mxolgmacswtwb",
+      "time": "09:00",
+      "title": "Tuesday Video Focus Day",
+      "date": "2026-12-15",
+      "source": "automation"
+    },
+    {
+      "id": "mxolgmacw8lqj",
+      "time": "10:00",
+      "title": "AI Lead Gen Webinar - KWIF (Red, Zoom)",
+      "date": "2026-12-15",
+      "source": "automation"
+    }
+  ],
   "tasks": [
     {
       "id": "musajbjgvhoch",
