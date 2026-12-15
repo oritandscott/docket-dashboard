@@ -835,10 +835,10 @@
       <div class="tab-label">00 · Oasis HQ</div>
       <h2>Oasis HQ: your AI team today</h2>
       <div class="hq-wrap">
-        <img src="assets/oasis-hq-office.jpg" alt="Oasis HQ office with the six AI agents at their desks">
+        <img src="assets/oasis-hq-office.jpg" alt="Oasis HQ office with the eight AI agents at their desks">
         <div id="hq-tags"></div>
       </div>
-      <img class="hq-roster" src="assets/oasis-team-roster.jpg" alt="The Oasis HQ team roster: Avi, Sara, Dana, Marco, Emily, Jonah and Erika" loading="lazy">
+      <img class="hq-roster" src="assets/oasis-team-roster.jpg" alt="The Oasis HQ team roster: Avi, Sara, Dana, Marco, Emily, Jonah, Erika and Sam" loading="lazy">
       <div class="hq-bar">
         <span id="hq-summary">Talk to the whole team through Avi (the "Avi — Oasis HQ" project in Claude).</span>
         <a href="https://claude.ai/artifact/BudhvPFD1xLJ13D19WPYdh" target="_blank" rel="noopener">Full roster &amp; job cards ↗</a>
@@ -5208,9 +5208,9 @@
 <script>
 /* OASIS HQ: who is doing what today, and who has a question for Orit & Scott. */
 (function(){
-  // [x center %, top %] of each name tag on the office picture (v7, 4:3), placed
+  // [x center %, top %] of each name tag on the office picture (v8, 4:3), placed
   // next to each person's desk without covering anyone's face.
-  const POS = {avi:[25,38],marco:[50,20],emily:[71,18],dana:[29,48.5],sara:[32,79],jonah:[47,86],erika:[69,85]};
+  const POS = {avi:[25,38],marco:[50,20],emily:[79,25],dana:[29,48.5],sara:[32,79],jonah:[47,86],erika:[69,85],sam:[62,11]};
   const AGENTS = [
     {id:'avi',  name:'Avi',  role:'Dir Ops',            color:'#C9A15D'},
     {id:'marco',name:'Marco',role:'Txn Mgmt',           color:'#5FAE73'},
@@ -5218,7 +5218,8 @@
     {id:'dana', name:'Dana', role:'YouTube & Intel',    color:'#CC5C42'},
     {id:'jonah',name:'Jonah',role:'Finance',            color:'#6FD3E0'},
     {id:'emily',name:'Emily',role:'Clients for Life',   color:'#7FC8B7'},
-    {id:'erika',name:'Erika',role:'Personal Assistant', color:'#B49BE8'}
+    {id:'erika',name:'Erika',role:'Personal Assistant', color:'#B49BE8'},
+    {id:'sam',  name:'Sam',  role:'Commercial',         color:'#7AA2D6'}
   ];
   // What each agent is scheduled to do, by Phoenix weekday (0 = Sun).
   function plan(dow){
@@ -5232,7 +5233,8 @@
       marco: [ 'Watching 2 active listings: Fremont & Hazel', dow === 1 ? 'MLS activity → Navigator at 10 AM' : null ],
       emily: [ 'Home anniversaries check', 'Google review follow-ups' ],
       jonah: [ 'Getting set up' ],
-      erika: [ 'On call: home, travel, tech & errands' ]
+      erika: [ 'On call: home, travel, tech & errands' ],
+      sam:   [ 'On call: commercial buy box & lessons' ]
     };
   }
   function phxDow(){

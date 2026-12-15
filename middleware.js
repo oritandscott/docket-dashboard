@@ -102,7 +102,9 @@ export default async function middleware(request) {
   // (oasis-hq-office-email.jpg is the older office picture that past emails still show.)
   if (url.pathname === '/assets/oasis-hq-office-email.jpg' ||
       url.pathname === '/assets/oasis-hq-office-email-v7.jpg' ||
-      url.pathname === '/assets/oasis-team-roster-email.jpg') return next();
+      url.pathname === '/assets/oasis-team-roster-email.jpg' ||
+      url.pathname === '/assets/oasis-hq-office-email-v8.jpg' ||
+      url.pathname === '/assets/oasis-team-roster-email-v8.jpg') return next();
 
   // Automations: each of these endpoints verifies its own secret.
   if (request.headers.get('x-docket-secret') || request.headers.get('x-docket-shared-secret')) return next();
