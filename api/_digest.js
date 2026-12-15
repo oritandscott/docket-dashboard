@@ -662,9 +662,27 @@ async function loadTeamNeeds(now) {
       const agent = TEAM_AGENTS.find((a) => a.toLowerCase() === String(n.agent || '').trim().toLowerCase()) || String(n.agent || 'Team').trim();
       return { agent, need: String(n.need), since, days };
     })
+    // On Deck follow-ups that are due (set on the Docket's Linear Escrow
+    // Tracker panel). They stay here until Orit & Scott tap "Done" there.
+    .concat(await loadOnDeckDue(readDataText, todayISO, todayUTC))
     // Oldest first: the longest wait is the one most likely being missed.
     .sort((a, b) => (b.days ?? -1) - (a.days ?? -1) || a.agent.localeCompare(b.agent));
   return { needs };
+}
+
+async function loadOnDeckDue(readDataText, todayISO, todayUTC) {
+  let list;
+  try { list = JSON.parse(await readDataText('on-deck')); } catch { return []; }
+  if (!Array.isArray(list)) return [];
+  const level = { hot: '🔥 Hot', warm: 'Warm', cool: 'Cool' };
+  return list
+    .filter((r) => r && /^\d{4}-\d{2}-\d{2}$/.test(String(r.followUp || '')) && r.followUp <= todayISO)
+    .map((r) => {
+      const [y, m, d] = r.followUp.split('-').map(Number);
+      const days = Math.max(0, Math.round((todayUTC - Date.UTC(y, m - 1, d)) / 86400000));
+      const what = [r.side, r.address].filter(Boolean).join(', ');
+      return { agent: 'Marco', need: `Follow up with ${r.names}${what ? ` (${what})` : ''}. On Deck · ${level[r.level] || 'Warm'}. Tap Done on the Docket once you've reached out.`, since: r.followUp, days };
+    });
 }
 
 // ---------- section: Weather (Phoenix, via the National Weather Service) ----------
