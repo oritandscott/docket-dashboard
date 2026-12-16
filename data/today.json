@@ -1,17 +1,87 @@
 {
   "schedule": [
     {
-      "id": "mxolgmacswtwb",
+      "id": "mxq10je1sqra5",
       "time": "09:00",
-      "title": "Tuesday Video Focus Day",
-      "date": "2026-12-15",
+      "title": "Flex Day (Wednesdays)",
+      "date": "2026-12-16",
       "source": "automation"
     },
     {
-      "id": "mxolgmacw8lqj",
+      "id": "mxq10je1fbf0w",
+      "time": "09:00",
+      "title": "Orit - Itamar call",
+      "date": "2026-12-16",
+      "source": "automation"
+    },
+    {
+      "id": "mxq10je12bjeu",
+      "time": "09:00",
+      "title": "Cromford Report training - KWIF Bullpen (Red)",
+      "date": "2026-12-16",
+      "source": "automation"
+    },
+    {
+      "id": "mxq10je1h418o",
       "time": "10:00",
-      "title": "AI Lead Gen Webinar - KWIF (Red, Zoom)",
-      "date": "2026-12-15",
+      "title": "Socials That Convert webinar - KWIF (Red)",
+      "date": "2026-12-16",
+      "source": "automation"
+    },
+    {
+      "id": "mxq10je1xfd7p",
+      "time": "10:00",
+      "title": "PC Meeting - KW Phoenix (Gold)",
+      "date": "2026-12-16",
+      "source": "automation"
+    },
+    {
+      "id": "mxq10je1pfavy",
+      "time": "10:30",
+      "title": "ALC Meeting - KW Phoenix (Gold)",
+      "date": "2026-12-16",
+      "source": "automation"
+    },
+    {
+      "id": "mxq10je1zi6u3",
+      "time": "10:30",
+      "title": "KWRP All Agent Meeting - KW Phoenix (Gold)",
+      "date": "2026-12-16",
+      "source": "automation"
+    },
+    {
+      "id": "mxq10je1yfoi0",
+      "time": "11:00",
+      "title": "Command Your Year - KWIF (Red)",
+      "date": "2026-12-16",
+      "source": "automation"
+    },
+    {
+      "id": "mxq10je1li1xd",
+      "time": "11:30",
+      "title": "Holiday Party & All-Agent Mtg - KW Phoenix (Gold)",
+      "date": "2026-12-16",
+      "source": "automation"
+    },
+    {
+      "id": "mxq10je1fsrgs",
+      "time": "12:30",
+      "title": "SmartPlans Workshop - KW Phoenix (Gold)",
+      "date": "2026-12-16",
+      "source": "automation"
+    },
+    {
+      "id": "mxq10je1sz0wg",
+      "time": "14:00",
+      "title": "Commercial Connection Power Hour w/Hani - KWIF (Red)",
+      "date": "2026-12-16",
+      "source": "automation"
+    },
+    {
+      "id": "mxq10je1vkrk4",
+      "time": "17:00",
+      "title": "KWIF Christmas Party - Gilbert (Red)",
+      "date": "2026-12-16",
       "source": "automation"
     }
   ],
