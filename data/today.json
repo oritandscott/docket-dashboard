@@ -1,45 +1,38 @@
 {
   "schedule": [
     {
-      "id": "mxrge1dsl2r29",
+      "id": "mxsvsx86mxstv",
       "time": "09:00",
-      "title": "Sphere of Influence contact day (recurring)",
-      "date": "2026-12-17",
+      "title": "SPHERE / OPEN HOUSE",
+      "date": "2026-12-18",
       "source": "automation"
     },
     {
-      "id": "mxrge1dsl55yz",
-      "time": "10:00",
-      "title": "KWIF Webinar: Instagram Client Growth (Red)",
-      "date": "2026-12-17",
+      "id": "mxsvsx87biebm",
+      "time": "09:00",
+      "title": "Tactics to Win When Market is Losing — KWIF (Red)",
+      "date": "2026-12-18",
       "source": "automation"
     },
     {
-      "id": "mxrge1dsz2wum",
+      "id": "mxsvsx87xd17t",
       "time": "10:30",
-      "title": "All-Agent Sales Meeting — KWIF Gilbert (Red)",
-      "date": "2026-12-17",
+      "title": "Patrick Ferry AI Marketing Roadshow — KWIF (Red)",
+      "date": "2026-12-18",
       "source": "automation"
     },
     {
-      "id": "mxrge1ds4pupc",
-      "time": "12:00",
-      "title": "Holiday Office Party — KW Phoenix, Scottsdale (Gold)",
-      "date": "2026-12-17",
+      "id": "mxsvsx873775b",
+      "time": "11:00",
+      "title": "Private Event (Mikayla/Dana) — KWIF (Red)",
+      "date": "2026-12-18",
       "source": "automation"
     },
     {
-      "id": "mxrge1dswd42b",
-      "time": "13:00",
-      "title": "Weekender email send (recurring)",
-      "date": "2026-12-17",
-      "source": "automation"
-    },
-    {
-      "id": "mxrge1dstripv",
-      "time": "13:00",
-      "title": "Broker Class: Buyer Broker Agreement — KWIF (Red)",
-      "date": "2026-12-17",
+      "id": "mxsvsx87wuh4v",
+      "time": "13:30",
+      "title": "Delegate & Automate with AI — KWIF (Red)",
+      "date": "2026-12-18",
       "source": "automation"
     }
   ],
