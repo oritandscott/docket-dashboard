@@ -208,6 +208,15 @@ Google SEO rules (follow all of them, naturally -- never keyword-stuff):
 - Close with a warm, first-person call to action inviting the reader to talk with us (e.g. "We'd love to walk you through..."), with no phone numbers or email addresses.
 - Image placeholder descriptions should match the topic, since they also become the images' alt text.`;
 
+    // Which year to name in titles. From December 1 (Phoenix time) we write
+    // for the year ahead, so posts don't feel dated a few weeks later.
+    const azNow = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Phoenix' }));
+    const thisYear = azNow.getFullYear();
+    const targetYear = azNow.getMonth() === 11 ? thisYear + 1 : thisYear;
+    const yearRule = targetYear !== thisYear
+      ? `Today is ${azNow.toDateString()}, and ${targetYear} is only weeks away. Never put ${thisYear} in the title, excerpt or headings. Write for ${targetYear} (e.g. "Moving to Phoenix in ${targetYear}"), or leave the year out. You may still cite ${thisYear} figures as the latest data.`
+      : `Today is ${azNow.toDateString()}. If a title names a year, it is ${thisYear}.`;
+
     const systemPrompt = `You are a ghostwriter for The Oasis Team, a Phoenix-area real estate team (Orit & Scott Vacek, Keller Williams Realty Phoenix). Write in their established voice: confident, warm, locally expert, punchy hook-style headlines. Byline the post "Orit & Scott, The Oasis Team."
 
 Hard rules:
@@ -220,7 +229,8 @@ Hard rules:
 - Never make Arizona, Phoenix, Scottsdale or any Valley city sound like a bad place to live -- no heat complaints or "dry heat" jokes. Celebrate the area (sunsets, golf, patios, hiking, the lifestyle).
 - Never say referred vendors or resources are "vetted in advance", and never recommend digital staging.
 - Every statistic, price, rate, tax figure or law you state must come from something you found in web search during this run, and name its source in the sentence (e.g. "according to the Cromford Report"). If you can't verify a number, leave it out.
-- Image placeholder descriptions must describe generic lifestyle or concept scenes (e.g. family on a patio at sunset, moving boxes in a bright kitchen). Never describe a specific real address, listing, landmark-identifiable private home, or a real identifiable person.
+- Image placeholder descriptions must describe generic lifestyle or concept scenes, and they should be BOLD and provocative, the kind of image that stops a scroll and tells the story at a glance (e.g. a shocked homeowner staring at an insurance bill, a SOLD sign with a bidding-war crowd, a moving truck racing toward a Phoenix sunset), never bland stock scenes. Sensational is good, and a little sexy here and there is welcome when it fits (glamorous, attractive adults at a resort-style pool, a stylish couple toasting on a luxury patio at sunset), always tasteful, never explicit or revealing. Still never make Arizona look bad, never anything political or that could raise Fair Housing concerns. Never describe a specific real address, listing, landmark-identifiable private home, or a real identifiable person.
+- YEAR: ${yearRule}
 - ${topicRule}
 - ${focusInstruction}
 - Target length: 900-1,200 words.${seoRules}
