@@ -2150,7 +2150,15 @@
       const r = await fetch(`/api/list-drafts?preview=${encodeURIComponent(id)}`);
       const d = await r.json().catch(() => ({}));
       if (!r.ok) { body.innerHTML = `<div class="empty-hint" style="padding:2rem;">Couldn't load the preview: ${escapeHtml(d.error || 'unknown error')}</div>`; return; }
-      const hero = d.featuredImage ? `<img class="hero" src="${escapeHtml(d.featuredImage)}" alt="">` : '';
+      // Ghostwriter posts usually carry their own H1 and hero image in the
+      // content; only add ours when the content doesn't already have them.
+      const content = d.content || '';
+      const baseName = (u) => String(u || '').split('/').pop().split('?')[0].replace(/-\d+x\d+(?=\.\w+$)/, '').replace(/\.\w+$/, '');
+      const heroBase = baseName(d.featuredImage);
+      const hasHero = heroBase && content.includes(heroBase);
+      const hasH1 = /<h1[\s>]/i.test(content);
+      const hero = d.featuredImage && !hasHero ? `<img class="hero" src="${escapeHtml(d.featuredImage)}" alt="">` : '';
+      const heading = hasH1 ? '' : `<h1>${escapeHtml(d.title || '')}</h1>`;
       const frame = document.createElement('iframe');
       frame.setAttribute('sandbox', 'allow-popups allow-popups-to-escape-sandbox');
       frame.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0;';
@@ -2162,7 +2170,7 @@
         figure{margin:1.2rem 0}figcaption{font-size:.85rem;color:#666}
         a{color:#9a6b2f}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ddd;padding:.4rem}
         .meta{font-family:Helvetica,Arial,sans-serif;font-size:.8rem;color:#888;text-transform:uppercase;letter-spacing:.05em}</style>
-        </head><body><div class="meta">Draft · not live yet</div><h1>${escapeHtml(d.title || '')}</h1>${hero}${d.content || ''}</body></html>`;
+        </head><body><div class="meta">Draft · not live yet</div>${heading}${hero}${content}</body></html>`;
       body.innerHTML = '';
       body.appendChild(frame);
     } catch (err) {
