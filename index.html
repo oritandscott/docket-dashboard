@@ -2042,7 +2042,7 @@
           </div>
           <div style="display:flex;flex-direction:column;gap:.4rem;align-items:flex-end;">
             <button class="btn publish-draft-btn" type="button" data-id="${d.id}" data-title="${escapeHtml(d.title)}" title="Publish this post on oasisarizonaliving.com">Publish</button>
-            <a class="btn btn-ghost" href="${previewLink(d)}" target="_blank" rel="noopener" title="See the post exactly as it will look on the website (you need to be signed in to WordPress in this browser)">Preview</a>
+            <button class="btn btn-ghost preview-draft-btn" type="button" data-id="${d.id}" data-link="${escapeHtml(previewLink(d))}" title="Read the whole article here, photos included (no WordPress login needed)">Preview</button>
             <a class="btn btn-ghost" href="${d.editLink}" target="_blank" rel="noopener" title="Open in WordPress to make changes">Fix in WordPress →</a>
             <button class="btn btn-ghost make-images-btn" type="button" data-id="${d.id}" title="Replace any placeholder images with new Higgsfield images" style="font-size:.78rem;padding:.4rem .7rem;">Make images</button>
             <button class="btn btn-ghost refresh-draft-btn" type="button" data-id="${d.id}" data-title="${escapeHtml(d.title)}" data-excerpt="${escapeHtml(d.excerpt || '')}" title="Sara rewrites this draft with today's facts, SEO and new images" style="font-size:.78rem;padding:.4rem .7rem;">Refresh</button>
@@ -2117,6 +2117,62 @@
       requestTopicBtn.disabled = false;
       requestTopicBtn.textContent = 'Write it';
     }
+  });
+
+  // In-Docket preview: reads the draft through the Blog Bridge plugin, so it
+  // works on any device without a WordPress login. Shown in a sandboxed frame
+  // (no scripts) so post HTML can't touch the Docket.
+  function closeDraftPreview(){
+    const m = document.getElementById('draft-preview-modal');
+    if (m) m.remove();
+    document.removeEventListener('keydown', draftPreviewEsc);
+  }
+  function draftPreviewEsc(e){ if (e.key === 'Escape') closeDraftPreview(); }
+  async function openDraftPreview(id, siteLink){
+    closeDraftPreview();
+    const m = document.createElement('div');
+    m.id = 'draft-preview-modal';
+    m.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:1rem;';
+    m.innerHTML = `
+      <div style="background:#fff;color:#222;width:min(900px,100%);height:min(92vh,100%);display:flex;flex-direction:column;border-radius:6px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.4);">
+        <div style="display:flex;align-items:center;gap:.6rem;padding:.6rem .9rem;border-bottom:1px solid #ddd;background:#faf7f2;">
+          <b style="flex:1;font-size:.95rem;">Draft preview</b>
+          <a href="${escapeHtml(siteLink)}" target="_blank" rel="noopener" style="font-size:.8rem;" title="Opens the real website page (only works when signed in to WordPress)">Open on website</a>
+          <button type="button" class="btn btn-ghost" data-close style="padding:.3rem .7rem;">Close ✕</button>
+        </div>
+        <div data-body style="flex:1;position:relative;"><div class="empty-hint" style="padding:2rem;">Loading the article…</div></div>
+      </div>`;
+    m.addEventListener('click', (e) => { if (e.target === m || e.target.closest('[data-close]')) closeDraftPreview(); });
+    document.addEventListener('keydown', draftPreviewEsc);
+    document.body.appendChild(m);
+    const body = m.querySelector('[data-body]');
+    try {
+      const r = await fetch(`/api/list-drafts?preview=${encodeURIComponent(id)}`);
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) { body.innerHTML = `<div class="empty-hint" style="padding:2rem;">Couldn't load the preview: ${escapeHtml(d.error || 'unknown error')}</div>`; return; }
+      const hero = d.featuredImage ? `<img class="hero" src="${escapeHtml(d.featuredImage)}" alt="">` : '';
+      const frame = document.createElement('iframe');
+      frame.setAttribute('sandbox', 'allow-popups allow-popups-to-escape-sandbox');
+      frame.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0;';
+      frame.srcdoc = `<!DOCTYPE html><html><head><meta charset="utf-8"><base target="_blank">
+        <style>body{font-family:Georgia,'Times New Roman',serif;max-width:760px;margin:0 auto;padding:1.5rem 1.2rem 3rem;line-height:1.65;color:#222;font-size:17px}
+        h1{font-family:Helvetica,Arial,sans-serif;line-height:1.2;font-size:1.9rem;margin:.2rem 0 1rem}
+        h2,h3{font-family:Helvetica,Arial,sans-serif;line-height:1.25;margin-top:1.8rem}
+        img{max-width:100%;height:auto;border-radius:4px}img.hero{margin-bottom:1rem}
+        figure{margin:1.2rem 0}figcaption{font-size:.85rem;color:#666}
+        a{color:#9a6b2f}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ddd;padding:.4rem}
+        .meta{font-family:Helvetica,Arial,sans-serif;font-size:.8rem;color:#888;text-transform:uppercase;letter-spacing:.05em}</style>
+        </head><body><div class="meta">Draft · not live yet</div><h1>${escapeHtml(d.title || '')}</h1>${hero}${d.content || ''}</body></html>`;
+      body.innerHTML = '';
+      body.appendChild(frame);
+    } catch (err) {
+      body.innerHTML = '<div class="empty-hint" style="padding:2rem;">Couldn\'t load the preview.</div>';
+    }
+  }
+  draftsList.addEventListener('click', (e) => {
+    const btn = e.target.closest('.preview-draft-btn');
+    if (!btn) return;
+    openDraftPreview(btn.dataset.id, btn.dataset.link);
   });
 
   draftsList.addEventListener('click', async (e) => {

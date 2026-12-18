@@ -23,6 +23,23 @@ async function handleList(req, res, WP_SITE_URL, DOCKET_SHARED_SECRET) {
   return res.status(200).json(data);
 }
 
+// Preview a draft inside the Docket (no WordPress login needed). Asks the
+// Bridge plugin's get-draft route for the post's title, featured image and
+// rendered content.
+async function handlePreview(req, res, WP_SITE_URL, DOCKET_SHARED_SECRET) {
+  const postId = Number(req.query.preview);
+  if (!postId) return res.status(400).json({ error: 'preview must be a post id.' });
+  const wpRes = await fetch(`${WP_SITE_URL.replace(/\/$/, '')}/wp-json/docket/v1/get-draft?postId=${postId}`, {
+    headers: { 'X-Docket-Secret': DOCKET_SHARED_SECRET },
+  });
+  const data = await wpRes.json().catch(() => ({}));
+  if (wpRes.status === 404 && data.code === 'rest_no_route') {
+    return res.status(501).json({ error: 'The WordPress plugin needs its preview update first.' });
+  }
+  if (!wpRes.ok) return res.status(502).json({ error: data.message || 'Could not load this draft from WordPress.' });
+  return res.status(200).json(data);
+}
+
 async function handleDismiss(req, res, WP_SITE_URL, DOCKET_SHARED_SECRET) {
   const { postId } = req.body || {};
   if (!postId) {
@@ -159,6 +176,9 @@ export default async function handler(req, res) {
       return res.status(500).json({ error: 'Missing one or more required environment variables.' });
     }
 
+    if (req.method === 'GET' && req.query && req.query.preview) {
+      return await handlePreview(req, res, WP_SITE_URL, DOCKET_SHARED_SECRET);
+    }
     if (req.method === 'GET') {
       return await handleList(req, res, WP_SITE_URL, DOCKET_SHARED_SECRET);
     }
