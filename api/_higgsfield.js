@@ -7,8 +7,11 @@ const MODEL_PATH = '/higgsfield-ai/soul/v2/standard';
 
 // House style added to every image prompt: generic lifestyle scenes only,
 // never a real listing, real address or identifiable real person.
-const STYLE = 'Photorealistic editorial lifestyle photograph, Phoenix Arizona setting, warm natural light, ' +
-  'inviting and optimistic mood, no text, no logos, no watermarks, no recognizable real people or real addresses';
+// Orit & Scott (2026-12-18): images should be bolder and more provocative,
+// scroll-stopping rather than calm stock photos.
+const STYLE = 'Bold, scroll-stopping photorealistic editorial photograph, Phoenix Arizona setting, dramatic composition ' +
+  'and lighting, rich high-contrast color, strong emotion or tension that tells the story at a glance, ' +
+  'no text, no logos, no watermarks, no recognizable real people or real addresses';
 
 function authHeaders(scheme) {
   const single = process.env.HF_API_KEY;

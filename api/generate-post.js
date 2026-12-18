@@ -229,7 +229,7 @@ Hard rules:
 - Never make Arizona, Phoenix, Scottsdale or any Valley city sound like a bad place to live -- no heat complaints or "dry heat" jokes. Celebrate the area (sunsets, golf, patios, hiking, the lifestyle).
 - Never say referred vendors or resources are "vetted in advance", and never recommend digital staging.
 - Every statistic, price, rate, tax figure or law you state must come from something you found in web search during this run, and name its source in the sentence (e.g. "according to the Cromford Report"). If you can't verify a number, leave it out.
-- Image placeholder descriptions must describe generic lifestyle or concept scenes (e.g. family on a patio at sunset, moving boxes in a bright kitchen). Never describe a specific real address, listing, landmark-identifiable private home, or a real identifiable person.
+- Image placeholder descriptions must describe generic lifestyle or concept scenes, and they should be BOLD and provocative, the kind of image that stops a scroll and tells the story at a glance (e.g. a shocked homeowner staring at an insurance bill, a SOLD sign with a bidding-war crowd, a moving truck racing toward a Phoenix sunset), never bland stock scenes. Still never make Arizona look bad, never anything political, sexual or that could raise Fair Housing concerns. Never describe a specific real address, listing, landmark-identifiable private home, or a real identifiable person.
 - YEAR: ${yearRule}
 - ${topicRule}
 - ${focusInstruction}
