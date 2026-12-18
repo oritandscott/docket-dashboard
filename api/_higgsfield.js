@@ -11,6 +11,7 @@ const MODEL_PATH = '/higgsfield-ai/soul/v2/standard';
 // scroll-stopping rather than calm stock photos.
 const STYLE = 'Bold, scroll-stopping photorealistic editorial photograph, Phoenix Arizona setting, dramatic composition ' +
   'and lighting, rich high-contrast color, strong emotion or tension that tells the story at a glance, ' +
+  'glamorous and sensational where it fits, always tasteful, never explicit or revealing, ' +
   'no text, no logos, no watermarks, no recognizable real people or real addresses';
 
 function authHeaders(scheme) {
