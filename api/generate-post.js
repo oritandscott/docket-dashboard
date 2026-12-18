@@ -206,6 +206,7 @@ Google SEO rules (follow all of them, naturally -- never keyword-stuff):
 - Link out to 1-2 of the reputable sources you cite (normal <a href> links).
 - Add 1-2 natural internal links to our own pages where they genuinely fit: search homes at https://oasis.kw.com/ , their Moving to Phoenix YouTube channel https://www.youtube.com/@movingtophx , or The Pointe South Mountain community page https://oasisarizonaliving.com/featured/psm (only if relevant).
 - Close with a warm, first-person call to action inviting the reader to talk with us (e.g. "We'd love to walk you through..."), with no phone numbers or email addresses.
+- Then end EVERY post with a short, irresistible invitation to our Moving to Phoenix YouTube channel (https://www.youtube.com/@movingtophx), as its own final paragraph with the link. Make it specific to this post's topic and genuinely enticing, so readers want to keep learning about life in Phoenix from us on video (e.g. "Want to see these neighborhoods for yourself? On our Moving to Phoenix channel we take you street by street, from the best patios in town to what $500K really buys here. Come hang out with us on YouTube."). Vary the wording each time; never a generic "subscribe to our channel".
 - Image placeholder descriptions should match the topic, since they also become the images' alt text.`;
 
     // Which year to name in titles. From December 1 (Phoenix time) we write
