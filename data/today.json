@@ -1,38 +1,10 @@
 {
   "schedule": [
     {
-      "id": "mxsvsx86mxstv",
+      "id": "mxub76x4hxjxu",
       "time": "09:00",
-      "title": "SPHERE / OPEN HOUSE",
-      "date": "2026-12-18",
-      "source": "automation"
-    },
-    {
-      "id": "mxsvsx87biebm",
-      "time": "09:00",
-      "title": "Tactics to Win When Market is Losing — KWIF (Red)",
-      "date": "2026-12-18",
-      "source": "automation"
-    },
-    {
-      "id": "mxsvsx87xd17t",
-      "time": "10:30",
-      "title": "Patrick Ferry AI Marketing Roadshow — KWIF (Red)",
-      "date": "2026-12-18",
-      "source": "automation"
-    },
-    {
-      "id": "mxsvsx873775b",
-      "time": "11:00",
-      "title": "Private Event (Mikayla/Dana) — KWIF (Red)",
-      "date": "2026-12-18",
-      "source": "automation"
-    },
-    {
-      "id": "mxsvsx87wuh4v",
-      "time": "13:30",
-      "title": "Delegate & Automate with AI — KWIF (Red)",
-      "date": "2026-12-18",
+      "title": "Open House — All Day",
+      "date": "2026-12-19",
       "source": "automation"
     }
   ],
