@@ -368,8 +368,8 @@
     "address": "4241 S Danyell Dr, Chandler, AZ 85249",
     "purchaseDate": "2024-12-27",
     "emailVariant": "A",
-    "status": "upcoming",
-    "draftId": null,
+    "status": "actionable",
+    "draftId": "Happy Home Anniversary, Jeff!",
     "addedAt": "2026-11-27T11:14:41.748Z"
   },
   {
