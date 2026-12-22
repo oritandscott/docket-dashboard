@@ -24,6 +24,13 @@ main{max-width:520px;margin:0 auto;padding:20px 16px 40px}
 .lux{display:block;margin:4px -16px 22px;padding:22px 16px 16px;background:#000;border-top:1px solid #3d3423;border-bottom:1px solid #3d3423;text-align:center;text-decoration:none}
 .lux img{width:100%;max-width:440px;display:block;margin:0 auto}
 .lux span{display:block;margin-top:10px;color:var(--gold2);font-size:13px;font-weight:600;letter-spacing:.02em}
+.share{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 14px}
+.share button{min-height:52px;border-radius:12px;border:1px solid var(--gold);background:#17140c;color:var(--gold2);font:700 16px Montserrat,sans-serif;cursor:pointer}
+#qrbox{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center;flex-direction:column;gap:16px;z-index:9;padding:20px}
+#qrbox.on{display:flex}
+#qrbox img{width:min(80vw,420px);background:#fff;border-radius:16px;padding:14px}
+#qrbox p{margin:0;color:var(--gold2);font-weight:700;font-size:18px;text-align:center}
+#qrbox small{color:var(--muted)}
 h1{font-size:30px;line-height:1.05;margin:0;text-align:center;font-weight:800}
 .sub{text-align:center;color:var(--muted);margin:6px 0 2px;font-size:15px}
 .kw{text-align:center;font-weight:700;font-size:15px;margin:0}
@@ -58,6 +65,10 @@ footer p{margin:4px 0}
     </button>
   </div>
   <p class="hint">Tap the card to flip it</p>
+  <div class="share">
+    <button id="showqr" type="button">Show QR code</button>
+    <button id="sharebtn" type="button">Share link</button>
+  </div>
 
   <div class="lux">
     <img src="/card/kw-luxury.jpg" alt="Keller Williams Luxury International">
@@ -112,10 +123,26 @@ footer p{margin:4px 0}
     <p>Each Keller Williams® office is independently owned and operated. Equal Housing Opportunity.</p>
   </footer>
 </main>
+<div id="qrbox" role="dialog" aria-label="QR code for this card">
+  <img src="/card/qr.png" alt="QR code that opens this card">
+  <p>Scan to save our contact</p>
+  <small>Tap anywhere to close</small>
+</div>
 <script>
 {
   const c = document.getElementById('card');
   c.addEventListener('click', () => c.classList.toggle('flip'));
+  const box = document.getElementById('qrbox');
+  document.getElementById('showqr').addEventListener('click', () => box.classList.add('on'));
+  box.addEventListener('click', () => box.classList.remove('on'));
+  const url = 'https://docket-dashboard-two.vercel.app/card';
+  const sb = document.getElementById('sharebtn');
+  sb.addEventListener('click', async () => {
+    try {
+      if (navigator.share) { await navigator.share({ title: 'Orit & Scott · Keller Williams Realty Phoenix', text: 'Our digital business card:', url }); return; }
+      await navigator.clipboard.writeText(url); sb.textContent = 'Link copied';
+    } catch (e) { if (e && e.name !== 'AbortError') sb.textContent = url; }
+  });
 }
 </script>
 </body>
