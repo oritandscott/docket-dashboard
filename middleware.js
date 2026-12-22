@@ -107,6 +107,10 @@ export default async function middleware(request) {
       url.pathname === '/assets/oasis-team-roster-email-v8.jpg' ||
       url.pathname === '/assets/oasis-team-roster-email-v8b.jpg') return next();
 
+  // Orit & Scott's public digital business card (shared by QR code and NFC
+  // tag with people they meet): no client data, so it is open to everyone.
+  if (url.pathname === '/card' || url.pathname.startsWith('/card/')) return next();
+
   // Automations: each of these endpoints verifies its own secret.
   if (request.headers.get('x-docket-secret') || request.headers.get('x-docket-shared-secret')) return next();
   if ((request.headers.get('user-agent') || '').startsWith('vercel-cron')) return next();
