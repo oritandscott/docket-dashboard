@@ -17,5 +17,20 @@
       "path": "/api/machine-status?job=alerts",
       "schedule": "*/15 * * * *"
     }
+  ],
+  "headers": [
+    {
+      "source": "/card/(.*)\\.vcf",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/vcard; charset=utf-8"
+        },
+        {
+          "key": "Content-Disposition",
+          "value": "inline; filename=\"Orit-and-Scott.vcf\""
+        }
+      ]
+    }
   ]
 }

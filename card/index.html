@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orit &amp; Scott · Digital business card</title>
+<meta property="og:title" content="Orit & Scott · The Oasis Team · Keller Williams Realty Phoenix">
+<meta property="og:description" content="Phoenix Magazine Top 50 Agents 2026. Save our contact, watch Moving to Phoenix on YouTube, or book a call.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&family=Heebo:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0b0c;--ink:#f4f1ea;--muted:#b9b3a6;--gold:#d9a93f;--gold2:#f3d27a;--red:#d7263d;--line:#2a2722}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Montserrat,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+main{max-width:520px;margin:0 auto;padding:20px 16px 40px}
+.stage{perspective:1400px;margin:4px 0 6px}
+.card{position:relative;width:100%;aspect-ratio:1246/712;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.2,.7,.2,1);cursor:pointer;border:0;padding:0;background:none;display:block}
+.card.flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.6),0 0 0 1px #3a332500}
+.face img{width:100%;height:100%;display:block;object-fit:cover}
+.back{transform:rotateY(180deg)}
+.hint{text-align:center;color:var(--muted);font-size:13px;margin:6px 0 18px}
+h1{font-size:30px;line-height:1.05;margin:0;text-align:center;font-weight:800}
+.sub{text-align:center;color:var(--muted);margin:6px 0 2px;font-size:15px}
+.kw{text-align:center;font-weight:700;font-size:15px;margin:0}
+.kw span{color:var(--red)}
+.award{display:flex;gap:14px;align-items:center;margin:20px 0;padding:14px;border:1px solid #3d3423;border-radius:14px;background:linear-gradient(135deg,#1a160e,#0f0e0b);text-decoration:none}
+.award img{width:74px;border-radius:6px;flex:none}
+.award b{display:block;color:var(--gold2);font-size:19px;line-height:1.15}
+.award small{color:var(--muted);font-size:13px}
+.save{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:58px;border-radius:14px;background:linear-gradient(180deg,var(--gold2),var(--gold));color:#141006;font-weight:800;font-size:18px;text-decoration:none;margin:4px 0 14px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.btn{display:flex;align-items:center;gap:10px;min-height:56px;padding:10px 14px;border-radius:12px;background:#17161a;border:1px solid var(--line);text-decoration:none;font-weight:600;font-size:15px;line-height:1.2}
+.btn svg{width:22px;height:22px;flex:none}
+.btn small{display:block;font-weight:400;color:var(--muted);font-size:13px}
+.btn:focus-visible,.save:focus-visible,.card:focus-visible{outline:3px solid var(--gold2);outline-offset:3px}
+h2{font-size:14px;color:var(--gold);margin:26px 0 10px;font-weight:700}
+.yt{display:flex;align-items:center;gap:14px;padding:14px;border-radius:14px;background:#17161a;border:1px solid var(--line);text-decoration:none;margin-bottom:10px}
+.yt .play{width:52px;height:36px;border-radius:9px;background:#ff0033;display:grid;place-items:center;flex:none}
+.yt b{display:block;font-size:16px}
+.yt small{color:var(--muted);font-size:13px}
+.he{font-family:Heebo,sans-serif;direction:rtl;text-align:center;color:var(--muted);margin:24px 0 0;font-size:15px}
+footer{margin-top:26px;padding-top:16px;border-top:1px solid var(--line);color:#8f897d;font-size:13px;text-align:center}
+footer p{margin:4px 0}
+@media(prefers-reduced-motion:reduce){.card{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <div class="stage">
+    <button class="card" id="card" aria-label="Business card. Tap to flip between front and back.">
+      <div class="face front"><img src="front.jpg" alt="Front of Orit & Scott's business card: Oasis Arizona Living, The Oasis REALTORS, Keller Williams Realty Phoenix, (480) 779-7355"></div>
+      <div class="face back"><img src="back.jpg" alt="Back of the card: Keller Williams Luxury International, follow us on YouTube, We Care about You and Your Home"></div>
+    </button>
+  </div>
+  <p class="hint">Tap the card to flip it</p>
+
+  <h1>Orit &amp; Scott Vacek</h1>
+  <p class="sub">The Oasis Team · high performance REALTORS®</p>
+  <p class="kw"><span>kw</span> Keller Williams Realty Phoenix</p>
+
+  <a class="award" href="https://www.phgmag.com/the-valleys-best-real-estate-agents-of-2026/">
+    <img src="award.jpg" alt="Phoenix Home + Garden 50 Top Agents 2026 award">
+    <div><b>Named in the Top 50 of 43,000 agents</b><small>PHOENIX Magazine · 50 Top Agents 2026</small></div>
+  </a>
+
+  <a class="save" href="orit-scott.vcf">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="22" height="22"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M19 8v6M16 11h6"/></svg>
+    Save our contact
+  </a>
+
+  <div class="grid">
+    <a class="btn" href="tel:+14807797355"><svg viewBox="0 0 24 24" fill="none" stroke="#d9a93f" stroke-width="2"><path d="M5 3h4l2 5-3 2a12 12 0 0 0 6 6l2-3 5 2v4a2 2 0 0 1-2 2A18 18 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg><span>Call<small>(480) 779-7355</small></span></a>
+    <a class="btn" href="sms:+14807797355"><svg viewBox="0 0 24 24" fill="none" stroke="#d9a93f" stroke-width="2"><path d="M4 4h16v12H8l-4 4z"/></svg><span>Text<small>(480) 779-7355</small></span></a>
+    <a class="btn" href="https://wa.me/19282029904"><svg viewBox="0 0 24 24" fill="#25D366"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-3.3-.8-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.3.4c.1.3.6 1 1.3 1.7.9.8 1.6 1 1.9 1.2.2.1.4.1.5-.1l.8-.9c.2-.2.4-.2.6-.1l1.9.9c.2.1.4.2.4.3.1.2.1.8-.2 1.4z"/></svg><span>WhatsApp Orit<small>+1 928 202 9904</small></span></a>
+    <a class="btn" href="https://wa.me/15202609090"><svg viewBox="0 0 24 24" fill="#25D366"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-3.3-.8-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.3.4c.1.3.6 1 1.3 1.7.9.8 1.6 1 1.9 1.2.2.1.4.1.5-.1l.8-.9c.2-.2.4-.2.6-.1l1.9.9c.2.1.4.2.4.3.1.2.1.8-.2 1.4z"/></svg><span>WhatsApp Scott<small>+1 520 260 9090</small></span></a>
+    <a class="btn" href="mailto:oasis@kw.com"><svg viewBox="0 0 24 24" fill="none" stroke="#d9a93f" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span>Email<small>oasis@kw.com</small></span></a>
+    <a class="btn" href="https://calendly.com/oasisrealtors/30min"><svg viewBox="0 0 24 24" fill="none" stroke="#d9a93f" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Book a call<small>Free, 30 minutes</small></span></a>
+  </div>
+
+  <h2>Watch us on YouTube</h2>
+  <a class="yt" href="https://www.youtube.com/@MovingtoPHX">
+    <span class="play"><svg viewBox="0 0 24 24" width="20" height="20" fill="#fff"><path d="M8 5v14l11-7z"/></svg></span>
+    <span><b>Moving to Phoenix</b><small>New videos every Thursday · @MovingtoPHX</small></span>
+  </a>
+  <a class="yt" href="https://www.youtube.com/@oasisarizonaliving">
+    <span class="play"><svg viewBox="0 0 24 24" width="20" height="20" fill="#fff"><path d="M8 5v14l11-7z"/></svg></span>
+    <span><b>Oasis Arizona Living</b><small>Phoenix updates · @oasisarizonaliving</small></span>
+  </a>
+
+  <h2>More from us</h2>
+  <div class="grid">
+    <a class="btn" href="https://share.google/UGOGY0xKIpUAzdiWm"><svg viewBox="0 0 24 24" fill="#d9a93f"><path d="m12 2 3 7 7 .6-5.3 4.7L18.4 22 12 18l-6.4 4 1.7-7.7L2 9.6 9 9z"/></svg><span>5-star reviews<small>On Google</small></span></a>
+    <a class="btn" href="https://oasis.kw.com/search"><svg viewBox="0 0 24 24" fill="none" stroke="#d9a93f" stroke-width="2"><path d="M3 11 12 4l9 7v9H3z"/><path d="M9 20v-6h6v6"/></svg><span>Search homes<small>Phoenix area</small></span></a>
+    <a class="btn" href="https://oasis.kw.com/home-valuation"><svg viewBox="0 0 24 24" fill="none" stroke="#d9a93f" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg><span>Home value<small>What's mine worth?</small></span></a>
+    <a class="btn" href="https://oasisarizonaliving.com"><svg viewBox="0 0 24 24" fill="none" stroke="#d9a93f" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><span>Website<small>Oasis Arizona Living</small></span></a>
+  </div>
+
+  <p class="he">מדברים עברית · נשמח לעזור לכם ולמשפחה בפניקס, אריזונה</p>
+
+  <footer>
+    <p><b>Orit &amp; Scott</b> · Oasis Arizona Living · Keller Williams Realty Phoenix</p>
+    <p>2077 E. Warner Rd., Suite 110, Tempe, AZ 85284 · (480) 779-7355</p>
+    <p>Each Keller Williams® office is independently owned and operated. Equal Housing Opportunity.</p>
+  </footer>
+</main>
+<script>
+{
+  const c = document.getElementById('card');
+  c.addEventListener('click', () => c.classList.toggle('flip'));
+}
+</script>
+</body>
+</html>
