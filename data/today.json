@@ -1,10 +1,31 @@
 {
   "schedule": [
     {
-      "id": "mxx63tn1ed5ww",
+      "id": "mxyllbxa00yyh",
       "time": "09:00",
-      "title": "Monday Follow-Up & Appts",
-      "date": "2026-12-21",
+      "title": "Video Focus Day — content production",
+      "date": "2026-12-22",
+      "source": "automation"
+    },
+    {
+      "id": "mxyllbxac3j0p",
+      "time": "09:30",
+      "title": "Settlement Statement w/ Summer Beydler — KW Phoenix (Gold)",
+      "date": "2026-12-22",
+      "source": "automation"
+    },
+    {
+      "id": "mxyllbxava42z",
+      "time": "11:00",
+      "title": "SmartPlans Training — KW Phoenix (Gold)",
+      "date": "2026-12-22",
+      "source": "automation"
+    },
+    {
+      "id": "mxyllbxa6epud",
+      "time": "13:00",
+      "title": "Vendor webinar: Prospect Outreach (RSVP needed)",
+      "date": "2026-12-22",
       "source": "automation"
     }
   ],
