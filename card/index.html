@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Orit &amp; Scott · Digital business card</title>
 <meta property="og:title" content="Orit & Scott · The Oasis Team · Keller Williams Realty Phoenix">
 <meta property="og:description" content="Phoenix Magazine Top 50 Agents 2026. Save our contact, watch Moving to Phoenix on YouTube, or book a call.">
@@ -31,6 +31,12 @@ main{max-width:520px;margin:0 auto;padding:20px 16px 40px}
 #qrbox img{width:min(80vw,420px);background:#fff;border-radius:16px;padding:14px}
 #qrbox p{margin:0;color:var(--gold2);font-weight:700;font-size:18px;text-align:center}
 #qrbox small{color:var(--muted)}
+.welcome{text-align:center;margin:0 0 14px;font-size:15px;color:var(--ink)}
+.welcome b{color:var(--gold2)}
+.bar{position:fixed;left:0;right:0;bottom:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:rgba(11,11,12,.94);border-top:1px solid #3d3423;display:flex;gap:10px;align-items:center;justify-content:center;z-index:5;transform:translateY(110%);transition:transform .3s}
+.bar.on{transform:none}
+.bar a{flex:1;max-width:488px;display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:12px;background:linear-gradient(180deg,var(--gold2),var(--gold));color:#141006;font-weight:800;text-decoration:none;font-size:16px}
+main{padding-bottom:96px}
 h1{font-size:30px;line-height:1.05;margin:0;text-align:center;font-weight:800}
 .sub{text-align:center;color:var(--muted);margin:6px 0 2px;font-size:15px}
 .kw{text-align:center;font-weight:700;font-size:15px;margin:0}
@@ -58,6 +64,7 @@ footer p{margin:4px 0}
 </head>
 <body>
 <main>
+  <p class="welcome">Great to meet you! Tap <b>Save our contact</b> and we'll always be one tap away in your phone.</p>
   <div class="stage">
     <button class="card" id="card" aria-label="Business card. Tap to flip between front and back.">
       <div class="face front"><img src="/card/front.jpg" alt="Front of Orit & Scott's business card: Oasis Arizona Living, The Oasis REALTORS, Keller Williams Realty Phoenix, (480) 779-7355"></div>
@@ -123,6 +130,7 @@ footer p{margin:4px 0}
     <p>Each Keller Williams® office is independently owned and operated. Equal Housing Opportunity.</p>
   </footer>
 </main>
+<div class="bar" id="bar"><a href="/card/orit-scott.vcf">Save our contact</a></div>
 <div id="qrbox" role="dialog" aria-label="QR code for this card">
   <img src="/card/qr.png" alt="QR code that opens this card">
   <p>Scan to save our contact</p>
@@ -132,6 +140,10 @@ footer p{margin:4px 0}
 {
   const c = document.getElementById('card');
   c.addEventListener('click', () => c.classList.toggle('flip'));
+  const bar = document.getElementById('bar');
+  const saveTop = document.querySelector('.save');
+  const onScroll = () => bar.classList.toggle('on', saveTop.getBoundingClientRect().bottom < 0);
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
   const box = document.getElementById('qrbox');
   document.getElementById('showqr').addEventListener('click', () => box.classList.add('on'));
   box.addEventListener('click', () => box.classList.remove('on'));
