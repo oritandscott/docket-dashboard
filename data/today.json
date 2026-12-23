@@ -1,31 +1,31 @@
 {
   "schedule": [
     {
-      "id": "mxyllbxa00yyh",
+      "id": "my011402vmttu",
       "time": "09:00",
-      "title": "Video Focus Day — content production",
-      "date": "2026-12-22",
+      "title": "Flex Day (personal calendar, no fixed items)",
+      "date": "2026-12-23",
       "source": "automation"
     },
     {
-      "id": "mxyllbxac3j0p",
-      "time": "09:30",
-      "title": "Settlement Statement w/ Summer Beydler — KW Phoenix (Gold)",
-      "date": "2026-12-22",
+      "id": "my011402evzpc",
+      "time": "09:00",
+      "title": "KW offices closing at noon (holiday hours)",
+      "date": "2026-12-23",
       "source": "automation"
     },
     {
-      "id": "mxyllbxava42z",
-      "time": "11:00",
-      "title": "SmartPlans Training — KW Phoenix (Gold)",
-      "date": "2026-12-22",
+      "id": "my0114022yoov",
+      "time": "09:00",
+      "title": "Cromford Report weekly session — KWIF Gilbert (Red)",
+      "date": "2026-12-23",
       "source": "automation"
     },
     {
-      "id": "mxyllbxa6epud",
-      "time": "13:00",
-      "title": "Vendor webinar: Prospect Outreach (RSVP needed)",
-      "date": "2026-12-22",
+      "id": "my011402vaysu",
+      "time": "14:00",
+      "title": "Commercial Power Hour w/Hani — KW Phoenix (Gold), Zoom",
+      "date": "2026-12-23",
       "source": "automation"
     }
   ],
