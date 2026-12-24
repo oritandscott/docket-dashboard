@@ -1,31 +1,24 @@
 {
   "schedule": [
     {
-      "id": "my011402vmttu",
+      "id": "my1gfl8dtxiem",
       "time": "09:00",
-      "title": "Flex Day (personal calendar, no fixed items)",
-      "date": "2026-12-23",
+      "title": "KWIF & KW Phoenix offices closed — Christmas Eve",
+      "date": "2026-12-24",
       "source": "automation"
     },
     {
-      "id": "my011402evzpc",
+      "id": "my1gfl8dv7uxl",
       "time": "09:00",
-      "title": "KW offices closing at noon (holiday hours)",
-      "date": "2026-12-23",
+      "title": "Sphere of Influence contacts (Thursday reminder)",
+      "date": "2026-12-24",
       "source": "automation"
     },
     {
-      "id": "my0114022yoov",
-      "time": "09:00",
-      "title": "Cromford Report weekly session — KWIF Gilbert (Red)",
-      "date": "2026-12-23",
-      "source": "automation"
-    },
-    {
-      "id": "my011402vaysu",
-      "time": "14:00",
-      "title": "Commercial Power Hour w/Hani — KW Phoenix (Gold), Zoom",
-      "date": "2026-12-23",
+      "id": "my1gfl8dh2b1f",
+      "time": "13:00",
+      "title": "Weekender email send (Thursday)",
+      "date": "2026-12-24",
       "source": "automation"
     }
   ],
