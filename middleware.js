@@ -105,7 +105,8 @@ export default async function middleware(request) {
       url.pathname === '/assets/oasis-team-roster-email.jpg' ||
       url.pathname === '/assets/oasis-hq-office-email-v8.jpg' ||
       url.pathname === '/assets/oasis-team-roster-email-v8.jpg' ||
-      url.pathname === '/assets/oasis-team-roster-email-v8b.jpg') return next();
+      url.pathname === '/assets/oasis-team-roster-email-v8b.jpg' ||
+      url.pathname === '/assets/oasis-team-roster-email-v8c.jpg') return next();
 
   // Orit & Scott's public digital business card (shared by QR code and NFC
   // tag with people they meet): no client data, so it is open to everyone.
