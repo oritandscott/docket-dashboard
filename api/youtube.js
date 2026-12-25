@@ -41,7 +41,11 @@ async function fetchChannelComments(channelKey, channelId, channelLabel, accessT
     throw new Error(`YouTube API error for ${channelLabel}: ${await res.text()}`);
   }
   const data = await res.json();
-  return (data.items || []).map((item) => {
+  // Skip the channel's own comments (e.g. the pinned Book-A-Call comment).
+  const items = (data.items || []).filter(
+    (item) => item.snippet.topLevelComment.snippet.authorChannelId?.value !== channelId
+  );
+  return items.map((item) => {
     const top = item.snippet.topLevelComment.snippet;
     const commentId = item.snippet.topLevelComment.id;
     return {

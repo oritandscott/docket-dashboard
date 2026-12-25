@@ -169,9 +169,12 @@ async function loadYouTube(win) {
               at: top.publishedAt,
               videoId: top.videoId,
               replyCount: item.snippet.totalReplyCount || 0,
+              ownChannel: !!(top.authorChannelId && top.authorChannelId.value === c.id),
             };
           })
-          .filter((cm) => inWindow(cm.at, win));
+          // Skip comments the channel posted itself (e.g. the pinned
+          // Book-A-Call comment): no need to flag those.
+          .filter((cm) => !cm.ownChannel && inWindow(cm.at, win));
 
         // Video titles (best effort).
         const titles = new Map();
