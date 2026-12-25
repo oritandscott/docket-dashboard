@@ -1,24 +1,31 @@
 {
   "schedule": [
     {
-      "id": "my1gfl8dtxiem",
+      "id": "my2vve7dthrvc",
       "time": "09:00",
-      "title": "KWIF & KW Phoenix offices closed — Christmas Eve",
-      "date": "2026-12-24",
+      "title": "SPHERE / Open House (recurring reminder)",
+      "date": "2026-12-25",
       "source": "automation"
     },
     {
-      "id": "my1gfl8dv7uxl",
+      "id": "my2vve7d9utcc",
       "time": "09:00",
-      "title": "Sphere of Influence contacts (Thursday reminder)",
-      "date": "2026-12-24",
+      "title": "KWIF (Gilbert) closed for Christmas",
+      "date": "2026-12-25",
       "source": "automation"
     },
     {
-      "id": "my1gfl8dh2b1f",
-      "time": "13:00",
-      "title": "Weekender email send (Thursday)",
-      "date": "2026-12-24",
+      "id": "my2vve7dg23yf",
+      "time": "09:00",
+      "title": "KW Phoenix (Scottsdale) closed for Christmas",
+      "date": "2026-12-25",
+      "source": "automation"
+    },
+    {
+      "id": "my2vve7du0a11",
+      "time": "09:00",
+      "title": "KWEV office closed for Christmas",
+      "date": "2026-12-25",
       "source": "automation"
     }
   ],
