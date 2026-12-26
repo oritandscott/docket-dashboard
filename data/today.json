@@ -1,31 +1,10 @@
 {
   "schedule": [
     {
-      "id": "my2vve7dthrvc",
+      "id": "my4bae1n92y7p",
       "time": "09:00",
-      "title": "SPHERE / Open House (recurring reminder)",
-      "date": "2026-12-25",
-      "source": "automation"
-    },
-    {
-      "id": "my2vve7d9utcc",
-      "time": "09:00",
-      "title": "KWIF (Gilbert) closed for Christmas",
-      "date": "2026-12-25",
-      "source": "automation"
-    },
-    {
-      "id": "my2vve7dg23yf",
-      "time": "09:00",
-      "title": "KW Phoenix (Scottsdale) closed for Christmas",
-      "date": "2026-12-25",
-      "source": "automation"
-    },
-    {
-      "id": "my2vve7du0a11",
-      "time": "09:00",
-      "title": "KWEV office closed for Christmas",
-      "date": "2026-12-25",
+      "title": "Open House — All Day",
+      "date": "2026-12-26",
       "source": "automation"
     }
   ],
