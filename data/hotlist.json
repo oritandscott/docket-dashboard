@@ -169,23 +169,6 @@
     "updatedAt": "2026-10-05T22:26:56.196Z"
   },
   {
-    "id": "hot-1a0edb531c77bru5",
-    "name": "Jim Chalifoux",
-    "phone": "(602) 690-8652",
-    "email": "dmdllc@cox.net",
-    "type": "both",
-    "source": "pastclient",
-    "tier": "medium",
-    "notes": "Past client (1075 W Mulberry Dr, Chandler). Contact info from Command.",
-    "phoneFound": false,
-    "emailFound": false,
-    "commandUrl": "https://console.command.kw.com/command/contacts/0000000000000000064854ea",
-    "callCount": 0,
-    "lastCalledAt": null,
-    "createdAt": "2026-09-29T15:07:50.000Z",
-    "updatedAt": "2026-09-29T15:31:14.513Z"
-  },
-  {
     "id": "hot-1a0edb531d2f3mr5",
     "name": "Lee Newcomb",
     "phone": "(480) 584-9183",
@@ -351,5 +334,26 @@
     "lastCalledAt": null,
     "createdAt": "2026-10-01T00:09:13.000Z",
     "updatedAt": "2026-10-01T00:09:13.000Z"
+  },
+  {
+    "id": "hot-1a0edb531c77bru5",
+    "name": "Jim Chalifoux",
+    "phone": "(602) 690-8652",
+    "email": "dmdllc@cox.net",
+    "type": "both",
+    "source": "pastclient",
+    "tier": "hot",
+    "notes": "Past client (1075 W Mulberry Dr, Chandler). Contact info from Command.",
+    "textChannel": "voice",
+    "phoneFound": false,
+    "emailFound": false,
+    "commandUrl": "https://console.command.kw.com/command/contacts/0000000000000000064854ea",
+    "cmdNotesSynced": "Past client (1075 W Mulberry Dr, Chandler). Contact info from Command.",
+    "cmdNotesAt": null,
+    "cmdNotesResult": "",
+    "callCount": 0,
+    "lastCalledAt": null,
+    "createdAt": "2026-09-29T15:07:50.000Z",
+    "updatedAt": "2026-12-27T14:41:40.533Z"
   }
 ]
