@@ -378,8 +378,8 @@
     "address": "9416 S 46th St, Phoenix, AZ 85044",
     "purchaseDate": "2025-01-03",
     "emailVariant": "A",
-    "status": "upcoming",
-    "draftId": null,
+    "status": "actionable",
+    "draftId": "Happy Home Anniversary, Melissa!",
     "addedAt": "2026-12-04T11:15:53.052Z"
   },
   {
