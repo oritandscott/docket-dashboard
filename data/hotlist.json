@@ -169,24 +169,6 @@
     "updatedAt": "2026-09-30T18:03:51.838Z"
   },
   {
-    "id": "hot-05w7swcp",
-    "name": "Lucas Richard",
-    "phone": "",
-    "email": "lrichard00@yahoo.com",
-    "phoneFound": false,
-    "emailFound": false,
-    "type": "buyer",
-    "source": "openhouse",
-    "tier": "medium",
-    "notes": "Open house 9/26/26 (7802 E Monte Vista, Scottsdale), no phone on sheet. Owns a condo nearby; engaged, wedding in Feb. Timeframe 1 year+, liked the presentation, wants to stay in touch.",
-    "commandUrl": "",
-    "cmdNotesSynced": "Open house 9/26/26 (7802 E Monte Vista, Scottsdale), no phone on sheet. Owns a condo nearby; engaged, wedding in Feb. Timeframe 1 year+, liked the presentation, wants to stay in touch.",
-    "callCount": 0,
-    "lastCalledAt": null,
-    "createdAt": "2026-09-30T17:55:36.000Z",
-    "updatedAt": "2026-09-30T17:55:36.000Z"
-  },
-  {
     "id": "hot-01qwfm",
     "name": "Lizette Salazar & Alfredo Cortes",
     "phone": "",
@@ -318,5 +300,26 @@
     "lastCalledAt": null,
     "createdAt": "2026-09-29T13:29:57.000Z",
     "updatedAt": "2026-10-05T22:26:56.196Z"
+  },
+  {
+    "id": "hot-05w7swcp",
+    "name": "Lucas Richard",
+    "phone": "",
+    "email": "lrichard00@yahoo.com",
+    "type": "buyer",
+    "source": "openhouse",
+    "tier": "hot",
+    "notes": "Open house 9/26/26 (7802 E Monte Vista, Scottsdale), no phone on sheet. Owns a condo nearby; engaged, wedding in Feb. Timeframe 1 year+, liked the presentation, wants to stay in touch.",
+    "textChannel": "voice",
+    "phoneFound": false,
+    "emailFound": false,
+    "commandUrl": "",
+    "cmdNotesSynced": "Open house 9/26/26 (7802 E Monte Vista, Scottsdale), no phone on sheet. Owns a condo nearby; engaged, wedding in Feb. Timeframe 1 year+, liked the presentation, wants to stay in touch.",
+    "cmdNotesAt": null,
+    "cmdNotesResult": "",
+    "callCount": 0,
+    "lastCalledAt": null,
+    "createdAt": "2026-09-30T17:55:36.000Z",
+    "updatedAt": "2026-12-27T14:42:16.440Z"
   }
 ]
