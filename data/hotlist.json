@@ -243,6 +243,21 @@
     "updatedAt": "2026-12-11T06:11:29.260Z"
   },
   {
+    "id": "hot-1a0ed5b95e56dus6",
+    "name": "John & Christina Ma",
+    "phone": "408-306-3675",
+    "email": "majohn112@yahoo.com",
+    "type": "buyer",
+    "source": "openhouse",
+    "tier": "hot",
+    "notes": "OH 8/29 4007 E Agave. No agent; family from California, first look at Phoenix. Asked about buying rentals near TSMC. Christina: (408) 883-0008, christinama1018@gmail.com.",
+    "commandUrl": "",
+    "callCount": 0,
+    "lastCalledAt": null,
+    "createdAt": "2026-09-29T13:29:57.000Z",
+    "updatedAt": "2026-09-29T13:29:57.000Z"
+  },
+  {
     "id": "hot-1a0ed5b95d9kdx2x",
     "name": "James Arendell",
     "phone": "(509) 771-1986‬",
@@ -315,21 +330,6 @@
     "lastCalledAt": null,
     "createdAt": "2026-09-29T13:29:57.000Z",
     "updatedAt": "2026-09-29T15:31:06.825Z"
-  },
-  {
-    "id": "hot-1a0ed5b95e56dus6",
-    "name": "John & Christina Ma",
-    "phone": "408-306-3675",
-    "email": "majohn112@yahoo.com",
-    "type": "buyer",
-    "source": "openhouse",
-    "tier": "hot",
-    "notes": "OH 8/29 4007 E Agave. No agent; family from California, first look at Phoenix. Asked about buying rentals near TSMC. Christina: (408) 883-0008, christinama1018@gmail.com.",
-    "commandUrl": "",
-    "callCount": 0,
-    "lastCalledAt": null,
-    "createdAt": "2026-09-29T13:29:57.000Z",
-    "updatedAt": "2026-09-29T13:29:57.000Z"
   },
   {
     "id": "hot-1a0ed5b95e9nsep2",
