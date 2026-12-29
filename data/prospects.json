@@ -46,5 +46,21 @@
     "lastCalledAt": null,
     "createdAt": "2026-12-29T14:22:07.220Z",
     "updatedAt": "2026-12-29T14:22:07.220Z"
+  },
+  {
+    "id": "pros-my8sow4kd5mqs",
+    "name": "Melissa Wexler",
+    "phone": "",
+    "email": "",
+    "source": "pastclient",
+    "reason": "Dismissed suggestion (2-year anniversary)",
+    "notes": "",
+    "sourceId": "6702c345ade6882b35031612",
+    "textChannel": "voice",
+    "status": "dismissed",
+    "callCount": 0,
+    "lastCalledAt": null,
+    "createdAt": "2026-12-29T14:22:09.572Z",
+    "updatedAt": "2026-12-29T14:22:09.572Z"
   }
 ]
