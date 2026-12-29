@@ -62,5 +62,21 @@
     "lastCalledAt": null,
     "createdAt": "2026-12-29T14:22:09.572Z",
     "updatedAt": "2026-12-29T14:22:09.572Z"
+  },
+  {
+    "id": "pros-my8sozdw4n2kk",
+    "name": "Jeff Tucker",
+    "phone": "",
+    "email": "",
+    "source": "pastclient",
+    "reason": "Dismissed suggestion (2-year anniversary)",
+    "notes": "",
+    "sourceId": "64cfb97b1f3a8b57bff3d94e",
+    "textChannel": "voice",
+    "status": "dismissed",
+    "callCount": 0,
+    "lastCalledAt": null,
+    "createdAt": "2026-12-29T14:22:13.796Z",
+    "updatedAt": "2026-12-29T14:22:13.796Z"
   }
 ]
