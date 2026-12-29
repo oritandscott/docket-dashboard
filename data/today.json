@@ -1,41 +1,6 @@
 {
-  "schedule": [
-    {
-      "id": "my8lnsaolr63t",
-      "time": "09:00",
-      "title": "Tuesday Video Focus day",
-      "date": "2026-12-29",
-      "source": "automation"
-    },
-    {
-      "id": "my8lnsaoiw5sk",
-      "time": "09:30",
-      "title": "Overcoming Objections class — KW Phoenix (Gold)",
-      "date": "2026-12-29",
-      "source": "automation"
-    },
-    {
-      "id": "my8lnsaot9uaz",
-      "time": "11:00",
-      "title": "SmartPlans Training — KW Phoenix (Gold)",
-      "date": "2026-12-29",
-      "source": "automation"
-    },
-    {
-      "id": "my8lnsao0y8da",
-      "time": "11:00",
-      "title": "Broker Class w/ RJ: Buyer Consult Docs — KWEV",
-      "date": "2026-12-29",
-      "source": "automation"
-    }
-  ],
+  "schedule": [],
   "tasks": [
-    {
-      "id": "musajbjgvhoch",
-      "text": "Prep today's Open House — signage & sign-in sheet",
-      "done": false,
-      "source": "automation"
-    },
     {
       "id": "musajbjgunmnx",
       "text": "Follow up: 3 prospects viewed your listing emails",
