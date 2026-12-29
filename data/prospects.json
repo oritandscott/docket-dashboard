@@ -14,5 +14,21 @@
     "lastCalledAt": null,
     "createdAt": "2026-12-29T14:21:51.974Z",
     "updatedAt": "2026-12-29T14:21:51.974Z"
+  },
+  {
+    "id": "pros-my8sopj2sc3yy",
+    "name": "Bill Talcott",
+    "phone": "",
+    "email": "",
+    "source": "pastclient",
+    "reason": "Dismissed suggestion (21-year anniversary)",
+    "notes": "",
+    "sourceId": "602c6fb48bf3ac001c1d5e11",
+    "textChannel": "voice",
+    "status": "dismissed",
+    "callCount": 0,
+    "lastCalledAt": null,
+    "createdAt": "2026-12-29T14:22:01.021Z",
+    "updatedAt": "2026-12-29T14:22:01.021Z"
   }
 ]
