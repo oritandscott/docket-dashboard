@@ -1,18 +1,1 @@
-[
-  {
-    "id": "pros-my8s1c3f8s98i",
-    "name": "bernhardt",
-    "phone": "",
-    "email": "",
-    "source": "manual",
-    "reason": "",
-    "notes": "",
-    "sourceId": "",
-    "textChannel": "voice",
-    "status": "to-call",
-    "callCount": 0,
-    "lastCalledAt": null,
-    "createdAt": "2026-12-29T14:03:50.522Z",
-    "updatedAt": "2026-12-29T14:03:50.522Z"
-  }
-]
+[]
