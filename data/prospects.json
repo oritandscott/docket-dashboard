@@ -30,5 +30,21 @@
     "lastCalledAt": null,
     "createdAt": "2026-12-29T14:22:01.021Z",
     "updatedAt": "2026-12-29T14:22:01.021Z"
+  },
+  {
+    "id": "pros-my8soub8rpe8y",
+    "name": "Aisha Hersi & Saed Gelle",
+    "phone": "",
+    "email": "",
+    "source": "pastclient",
+    "reason": "Dismissed suggestion (7-year anniversary)",
+    "notes": "",
+    "sourceId": "6a735ec8d0e517e9a7a435b3",
+    "textChannel": "voice",
+    "status": "dismissed",
+    "callCount": 0,
+    "lastCalledAt": null,
+    "createdAt": "2026-12-29T14:22:07.220Z",
+    "updatedAt": "2026-12-29T14:22:07.220Z"
   }
 ]
