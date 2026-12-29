@@ -1,1 +1,18 @@
-[]
+[
+  {
+    "id": "pros-my8soijq2ro22",
+    "name": "Rose Prescott",
+    "phone": "",
+    "email": "",
+    "source": "pastclient",
+    "reason": "Dismissed suggestion (6-year anniversary)",
+    "notes": "",
+    "sourceId": "67073879c770c7c438b40d6a",
+    "textChannel": "voice",
+    "status": "dismissed",
+    "callCount": 0,
+    "lastCalledAt": null,
+    "createdAt": "2026-12-29T14:21:51.974Z",
+    "updatedAt": "2026-12-29T14:21:51.974Z"
+  }
+]
