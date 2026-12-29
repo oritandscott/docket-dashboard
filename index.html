@@ -3740,21 +3740,27 @@
 
   // ---------- When Claude picks up notes & commands ----------
   // Mirrors the scheduled routine (Claude Code Routine "Docket inbox"):
-  // CRON_TZ=America/Phoenix 7 7-21/2 * * *. Change both together.
-  const PICKUP_HOURS = [7, 9, 11, 13, 15, 17, 19, 21];
+  // CRON_TZ=America/Phoenix 7 8,12,17 * * 1-5. Change both together.
+  const PICKUP_HOURS = [8, 12, 17];
   const PICKUP_MIN = 7;
   function fmtPickup(h){ return `${h % 12 || 12}:${String(PICKUP_MIN).padStart(2, '0')}${h < 12 ? 'am' : 'pm'}`; }
   function renderPickupTimes(){
     // Phoenix is UTC-7 all year.
     const now = new Date(Date.now() - 7 * 3600000);
     const mins = now.getUTCHours() * 60 + now.getUTCMinutes();
-    let next = PICKUP_HOURS.find(h => h * 60 + PICKUP_MIN > mins);
-    const tomorrow = next === undefined;
-    if (tomorrow) next = PICKUP_HOURS[0];
-    const wait = (tomorrow ? 24 * 60 : 0) + next * 60 + PICKUP_MIN - mins;
-    const inTxt = wait < 60 ? `in ${wait} min` : `in ${Math.floor(wait / 60)} hr ${wait % 60} min`;
-    const html = `⏱ Claude picks these up every 2 hours: ${PICKUP_HOURS.map(fmtPickup).join(' · ')} (Arizona time). `
-      + `<b>Next pickup: ${fmtPickup(next)}${tomorrow ? ' tomorrow' : ''} (${inTxt}).</b> A note saved just after a pickup waits for the next one.`;
+    const isWeekday = d => { const day = (now.getUTCDay() + d) % 7; return day >= 1 && day <= 5; };
+    let days = 0;
+    let next = isWeekday(0) ? PICKUP_HOURS.find(h => h * 60 + PICKUP_MIN > mins) : undefined;
+    if (next === undefined) {
+      do { days++; } while (!isWeekday(days));
+      next = PICKUP_HOURS[0];
+    }
+    const wait = days * 24 * 60 + next * 60 + PICKUP_MIN - mins;
+    const d = Math.floor(wait / 1440), hr = Math.floor(wait % 1440 / 60);
+    const inTxt = d ? `in ${d} day${d > 1 ? 's' : ''} ${hr} hr` : hr ? `in ${hr} hr ${wait % 60} min` : `in ${wait} min`;
+    const dayTxt = days === 0 ? '' : days === 1 ? ' tomorrow' : ' Monday';
+    const html = `⏱ Claude picks these up Monday to Friday: ${PICKUP_HOURS.map(fmtPickup).join(' · ')} (Arizona time). `
+      + `<b>Next pickup: ${fmtPickup(next)}${dayTxt} (${inTxt}).</b> A note saved just after a pickup waits for the next one, or tap Run now.`;
     document.querySelectorAll('[data-pickup]').forEach(el => { el.innerHTML = html; });
   }
   renderPickupTimes();
