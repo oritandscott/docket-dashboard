@@ -4,18 +4,48 @@
     "text": "the tracker should have Gillard shamgar and ptg group set up as in preparation and Lease about to take effect on the Armstrong commercial property in end of January and also should have assigned listing for Eunice Bromberg and Daniel Myrick in preparation to list in February and also should have Taylor and David Rosenberg in preparation to list in March",
     "topic": "tracker",
     "dictated": true,
-    "status": "new",
+    "status": "needs-you",
     "createdAt": "2026-12-29T14:25:44.502Z",
-    "updatedAt": "2026-12-29T14:25:44.502Z"
+    "updatedAt": "2026-12-29T14:29:52.000Z",
+    "reply": "Here's where each one stands, Orit & Scott. 1) Taylor & David Rosenberg (list in March): I've proposed a Seller Navigator using the address from On Deck -- please tap Confirm. I left the price off; tell me if you want the On Deck price added. On Deck also said there was no signed listing agreement yet, so Skip it if it's too early. 2) Eunice Bromberg and Daniel Myrick (list in February): I couldn't find an address for them. Is this one listing or two, and what's the address (or addresses)? Then I'll propose the Navigator(s). 3) PTG Group / Gillard Shamgar lease on Armstrong: Navigator commands only cover sales, so I didn't enter it as a purchase. It needs a lease type built (below). For that: is PTG the tenant, what's the exact lease start date, and is \"Gillard Shamgar\" spelled right? One more thing: the trackers only show listings on the market, temporarily off market or in escrow, so even after you Confirm, the Rosenbergs won't have a tracker line until they list. The \"In Preparation\" lines you're asking for are in the build item too.",
+    "build": "Add an In Preparation stage with a target month to both trackers (dashboard + Google Sheet Linear Tracker) for seller Navigators not yet listed, plus a commercial LEASE deal type with a lease start date -- first uses: Rosenberg (list March 2027), Bromberg/Myrick (list February 2027), PTG Group's Armstrong lease (starts end of January 2027).",
+    "proposals": [
+      {
+        "pid": "p-rosenberg-create",
+        "label": "Create Seller Navigator: Taylor & David Rosenberg, 5511 N 67th Pl, Paradise Valley (preparing to list in March)",
+        "op": "create_transaction",
+        "args": {
+          "dealType": "SELLER",
+          "address": "5511 N. 67th Pl., Paradise Valley",
+          "clientName": "Taylor & David Rosenberg"
+        },
+        "status": "pending"
+      }
+    ],
+    "thread": [
+      {
+        "from": "claude",
+        "text": "Here's where each one stands, Orit & Scott. 1) Taylor & David Rosenberg (list in March): I've proposed a Seller Navigator using the address from On Deck -- please tap Confirm. I left the price off; tell me if you want the On Deck price added. On Deck also said there was no signed listing agreement yet, so Skip it if it's too early. 2) Eunice Bromberg and Daniel Myrick (list in February): I couldn't find an address for them. Is this one listing or two, and what's the address (or addresses)? Then I'll propose the Navigator(s). 3) PTG Group / Gillard Shamgar lease on Armstrong: Navigator commands only cover sales, so I didn't enter it as a purchase. It needs a lease type built (below). For that: is PTG the tenant, what's the exact lease start date, and is \"Gillard Shamgar\" spelled right? One more thing: the trackers only show listings on the market, temporarily off market or in escrow, so even after you Confirm, the Rosenbergs won't have a tracker line until they list. The \"In Preparation\" lines you're asking for are in the build item too.",
+        "at": "2026-12-29T14:29:52.000Z"
+      }
+    ]
   },
   {
     "id": "note-my8s2v16j7id5",
     "text": "Add Karen & Mark Bernhardt to hot list.  Add Steve Lowen to Hot list",
     "topic": "prospecting",
     "dictated": false,
-    "status": "new",
+    "status": "needs-you",
     "createdAt": "2026-12-29T14:05:01.722Z",
-    "updatedAt": "2026-12-29T14:05:01.722Z"
+    "updatedAt": "2026-12-29T14:29:52.000Z",
+    "reply": "Both are now at the end of your Hot list, Orit & Scott, by name only for now. Karen & Mark Bernhardt: added as sellers, matching On Deck. They are in your Command contacts, but a safety check stopped me from saving their phone and email here, so please add those from Command. Steve Lowen: I couldn't find him in the Command contacts sheet, and Drive searches turned up no clear match. What are his phone and email, how do you know him, and is he buying, selling or both? (I put \"both\" for now.)",
+    "thread": [
+      {
+        "from": "claude",
+        "text": "Both are now at the end of your Hot list, Orit & Scott, by name only for now. Karen & Mark Bernhardt: added as sellers, matching On Deck. They are in your Command contacts, but a safety check stopped me from saving their phone and email here, so please add those from Command. Steve Lowen: I couldn't find him in the Command contacts sheet, and Drive searches turned up no clear match. What are his phone and email, how do you know him, and is he buying, selling or both? (I put \"both\" for now.)",
+        "at": "2026-12-29T14:29:52.000Z"
+      }
+    ]
   },
   {
     "id": "note-mwjc59dxgw5gd",

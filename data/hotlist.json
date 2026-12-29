@@ -301,5 +301,41 @@
     "lastCalledAt": null,
     "createdAt": "2026-10-01T00:09:13.000Z",
     "updatedAt": "2026-10-01T00:09:13.000Z"
+  },
+  {
+    "id": "hot-brn7k2",
+    "name": "Karen & Mark Bernhardt",
+    "phone": "",
+    "email": "",
+    "phoneFound": false,
+    "emailFound": false,
+    "type": "seller",
+    "source": "other",
+    "tier": "hot",
+    "notes": "On Deck as a possible seller; waiting on their answer. May move east.",
+    "commandUrl": "",
+    "cmdNotesSynced": "On Deck as a possible seller; waiting on their answer. May move east.",
+    "callCount": 0,
+    "lastCalledAt": null,
+    "createdAt": "2026-12-29T14:29:52.000Z",
+    "updatedAt": "2026-12-29T14:29:52.000Z"
+  },
+  {
+    "id": "hot-lwn4s9",
+    "name": "Steve Lowen",
+    "phone": "",
+    "email": "",
+    "phoneFound": false,
+    "emailFound": false,
+    "type": "both",
+    "source": "other",
+    "tier": "hot",
+    "notes": "",
+    "commandUrl": "",
+    "cmdNotesSynced": "",
+    "callCount": 0,
+    "lastCalledAt": null,
+    "createdAt": "2026-12-29T14:29:52.000Z",
+    "updatedAt": "2026-12-29T14:29:52.000Z"
   }
 ]
