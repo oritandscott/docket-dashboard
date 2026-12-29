@@ -305,20 +305,23 @@
   {
     "id": "hot-brn7k2",
     "name": "Karen & Mark Bernhardt",
-    "phone": "",
-    "email": "",
-    "phoneFound": false,
-    "emailFound": false,
+    "phone": "717 490 5020",
+    "email": "b5house@comcast.net",
     "type": "seller",
     "source": "other",
     "tier": "hot",
     "notes": "On Deck as a possible seller; waiting on their answer. May move east.",
+    "textChannel": "voice",
+    "phoneFound": false,
+    "emailFound": false,
     "commandUrl": "",
     "cmdNotesSynced": "On Deck as a possible seller; waiting on their answer. May move east.",
+    "cmdNotesAt": null,
+    "cmdNotesResult": "",
     "callCount": 0,
     "lastCalledAt": null,
     "createdAt": "2026-12-29T14:29:52.000Z",
-    "updatedAt": "2026-12-29T14:29:52.000Z"
+    "updatedAt": "2026-12-29T14:38:02.762Z"
   },
   {
     "id": "hot-lwn4s9",
