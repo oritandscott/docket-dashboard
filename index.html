@@ -357,6 +357,15 @@
   .lt-c.lbl-name.start span{position:absolute;right:0;padding:0 6px 0 0;}
   .lt-c.lbl-name.buyer span{color:#1F4FE0;}
   .lt-c.tomtxt{font-size:15px;overflow:visible;}
+  /* IN PREPARATION rows: hatched gold from today to the target month. */
+  .lt-r.ip-hd .lt-c,.lt-r.ip-hd .lt-id{height:30px;background:#FFF8E1;border-bottom:2px solid #C9A227;}
+  .lt-r.ip-hd .lt-id{color:#8A6D00;font-size:11px;font-weight:800;letter-spacing:.08em;justify-content:center;}
+  .lt-r.ip-hd .lt-c.lbl{overflow:visible;justify-content:flex-start;z-index:1;}
+  .lt-r.ip-hd .lt-c.lbl span{white-space:nowrap;color:#8A6D00;font-size:13px;font-weight:800;letter-spacing:.06em;padding-left:6px;}
+  .lt-c.prep{background:repeating-linear-gradient(135deg,#FBE7A1 0 6px,#FFF6D5 6px 12px);}
+  .lt-c.prep-t{background:#C9A227;color:#fff;font-size:10px;font-weight:800;letter-spacing:.02em;}
+  .lt-c.lbl-name.prep-lbl span{color:#7A5C00;text-shadow:0 0 3px #FFF6D5,0 0 3px #FFF6D5;}
+  .lt-swatch.prep{background:repeating-linear-gradient(135deg,#FBE7A1 0 3px,#FFF6D5 3px 6px);}
   /* the today box: two black lines from the day numbers down through every row */
   .lt-today{position:absolute;top:36px;bottom:0;width:35px;border-left:2px solid #000;border-right:2px solid #000;pointer-events:none;z-index:2;}
   .lt-foot{font-size:.72rem;color:var(--ink-soft);margin-top:.55rem;}
@@ -1001,7 +1010,7 @@
     <section class="panel" id="escrow-tracker">
       <div class="tab-label">04 · Linear Escrow Tracker</div>
       <h2>OASIS 2026 LINEAR ESCROW TRACKER</h2>
-      <div class="panel-sub">Every active listing, TOM listing and buyer under contract, live from Navigator. Drag, swipe or use the arrows to look back and ahead.</div>
+      <div class="panel-sub">Every active listing, TOM listing and buyer under contract, live from Navigator, plus the clients we're preparing for (gold hatched lines). Drag, swipe or use the arrows to look back and ahead.</div>
       <div class="subhead lt-section">ACTIVE CLIENTS</div>
       <div class="lt-toolbar">
         <button class="btn btn-ghost" type="button" data-lt-jump="-14">◀ 2 weeks</button>
@@ -1016,6 +1025,7 @@
           <span><i class="lt-swatch" style="background:#FFFF00;"></i>TOM</span>
           <span><i class="lt-swatch" style="background:#8E2BFF;"></i>Open house</span>
           <span><i class="lt-swatch" style="background:#FF0000;"></i>COE</span>
+          <span><i class="lt-swatch prep"></i>In preparation (to target)</span>
         </div>
       </div>
       <div class="lt-waiting" id="lt-waiting" style="display:none;"></div>
@@ -1023,6 +1033,10 @@
         <div class="empty-hint" style="margin:.6rem;">Loading from Navigator&hellip;</div>
       </div>
       <div class="lt-foot" id="lt-foot"></div>
+      <div class="lt-ipsheet" style="margin-top:.5rem;display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;">
+        <button class="btn btn-ghost" type="button" id="ip-sheet-btn">Copy In Prep lines to the Google Sheet</button>
+        <span class="panel-sub" id="ip-sheet-status" style="margin:0;"></span>
+      </div>
 
       <div class="lt-ondeck" style="margin-top:1.4rem;">
         <div class="subhead lt-section" style="font-size:2rem;color:#E0301E;letter-spacing:.06em;margin-bottom:.3rem;">ON DECK</div>
@@ -3510,6 +3524,53 @@
 
   let ltTodayIdx = 0;
 
+  // IN PREPARATION: signed or promised work that isn't on the market or
+  // in escrow yet (a listing being prepped, a lease about to start), from
+  // data/in-prep.json. Shown under the active lines with a hatched bar from
+  // today to the target. No prices on these lines.
+  let ltInPrep = [];
+  async function loadInPrep(){
+    for (const url of ['/api/machine-status?job=data&file=in-prep&t=' + Date.now(), '/data/in-prep.json?t=' + Date.now()]) {
+      try {
+        const r = await fetch(url, { cache:'no-store' });
+        const j = await r.json();
+        if (r.ok && Array.isArray(j)) { ltInPrep = j; return; }
+      } catch (e) { /* try the next source */ }
+    }
+  }
+  function ltInPrepRows(days, today){
+    if (!ltInPrep.length) return '';
+    const mcls = d => (d.getUTCMonth() % 2 === 0 ? 'm-even' : 'm-odd');
+    let h = '<div class="lt-r ip-hd"><div class="lt-id">IN PREP</div>';
+    const lblIdx = ltDiff(days[0], today) + 1;
+    days.forEach((d, i) => { h += i === lblIdx ? '<div class="lt-c lbl"><span>IN PREPARATION · getting ready, not on the market yet</span></div>' : '<div class="lt-c"></div>'; });
+    h += '</div>';
+    const blank = '<div class="lt-r sp"><div class="lt-id"></div>' + days.map(() => '<div class="lt-c"></div>').join('') + '</div>';
+    ltInPrep.forEach(p => {
+      const target = ltDay(p.target);
+      if (!target) return;
+      const start = ltDay(p.since) && ltDay(p.since) < today ? ltDay(p.since) : today;
+      const lease = /lease/i.test(p.kind || '');
+      const mon = ltFmt(target, { month:'short' }).toUpperCase();
+      const kind = `IN PREP · ${lease ? 'LEASE ' : 'LIST '}${mon}`;
+      const who = `${String(p.names || '').toUpperCase()} - ${lease ? 'COMMERCIAL LEASE' : 'LISTING'} - ${String(p.address || '').toUpperCase()}`;
+      const short = ltShortId({ clientNames: String(p.names || '').split('/').pop(), address: p.address });
+      const tip = [p.names, p.kind, p.address, p.targetText, p.note].filter(Boolean).join(' · ');
+      const lblKey = ltKey(ltAddDays(target, 1)), tKey = ltKey(target);
+      h += blank + `<div class="lt-r"><div class="lt-id" title="${ltAttr(tip)}"><a href="#escrow-tracker" title="${ltAttr(tip)}">${escapeHtml(short)}</a><small>${kind}</small></div>`;
+      days.forEach(d => {
+        const k = ltKey(d);
+        if (k === tKey) h += `<div class="lt-c prep-t" title="${ltAttr(p.targetText || '')}">${p.targetLabel || (lease ? 'LEASE' : 'LIST')}</div>`;
+        else if (k === ltKey(start)) h += `<div class="lt-c prep lbl-name prep-lbl" title="${ltAttr(tip)}"><span>${escapeHtml(who)}</span></div>`;
+        else if (d > start && d < target) h += `<div class="lt-c prep" title="${ltAttr(tip)}"></div>`;
+        else if (k === lblKey) h += `<div class="lt-c lbl-name prep-lbl"><span>${escapeHtml(p.targetText || '')}</span></div>`;
+        else h += '<div class="lt-c"></div>';
+      });
+      h += '</div>';
+    });
+    return h + blank;
+  }
+
   function renderLinearTracker(data){
     const scroller = document.getElementById('lt-scroll');
     const foot = document.getElementById('lt-foot');
@@ -3524,6 +3585,10 @@
     listings.forEach(l => {
       const c = ltDay(l.dates && l.dates.closing);
       if (c && c > ltAddDays(last, -14)) last = ltAddDays(c, 21);
+    });
+    ltInPrep.forEach(p => {
+      const t = ltDay(p.target);
+      if (t && t > ltAddDays(last, -45)) last = ltAddDays(t, 60);
     });
     const days = [];
     for (let x = first; x <= last; x = ltAddDays(x, 1)) days.push(x);
@@ -3581,6 +3646,7 @@
       h += '</div>';
     });
     h += blankRow();
+    h += ltInPrepRows(days, today);
     h += '<div class="lt-today" id="lt-today"></div></div>';
     scroller.innerHTML = h;
 
@@ -3591,6 +3657,7 @@
     const gen = data.generatedAt ? new Date(data.generatedAt) : null;
     const hidden = all.length - listings.length;
     foot.textContent = `${listings.length} active on the tracker` +
+      (ltInPrep.length ? ` · ${ltInPrep.length} in preparation` : '') +
       (hidden ? ` · ${hidden} not shown (buyers still searching / listings in prep)` : '') +
       (gen && !isNaN(gen) ? ` · live from Navigator as of ${gen.toLocaleTimeString([], { hour:'numeric', minute:'2-digit' })}` : '') +
       ' · dashed cells are scheduled, not done yet';
@@ -3655,7 +3722,8 @@
     let grand = 0;
     let h = '<div class="od-wrap"><table class="od-table"><thead><tr><th>LEVEL</th><th>CLIENT</th><th>SIDE</th><th>ADDRESS</th><th>PRICE POINT</th><th>COMM %</th><th>LIKELY COMMISSION</th><th>TIMING</th><th>FOLLOW UP</th><th>NOTES</th></tr></thead><tbody>';
     OD_LEVELS.forEach((lv, i) => {
-      const rows = odCache.filter(p => (OD_LEVELS.includes(p.level) ? p.level : 'warm') === lv);
+      const moved = new Set(ltInPrep.map(x => x.onDeckId).filter(Boolean));
+      const rows = odCache.filter(p => !moved.has(p.id) && (OD_LEVELS.includes(p.level) ? p.level : 'warm') === lv);
       if (!rows.length) return;
       const sub = rows.reduce((s, p) => s + odComm(p), 0);
       grand += sub;
@@ -3724,7 +3792,20 @@
     }
   }
 
+  document.getElementById('ip-sheet-btn').addEventListener('click', async e => {
+    const btn = e.currentTarget, st = document.getElementById('ip-sheet-status');
+    btn.disabled = true; st.textContent = 'Copying to the Google Sheet…';
+    try {
+      const r = await fetch('/api/machine-status?job=in-prep-sheet', { method:'POST' });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || `HTTP ${r.status}`);
+      st.textContent = 'Done. ' + (j.result || []).join(' ');
+    } catch (err) { st.textContent = `Couldn't copy: ${err.message}`; }
+    btn.disabled = false;
+  });
+
   async function refreshLinearTracker(){
+    await loadInPrep();
     refreshOnDeck();
     const scroller = document.getElementById('lt-scroll');
     try {

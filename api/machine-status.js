@@ -87,6 +87,20 @@ export default async function handler(req, res) {
     return runData(req, res);
   }
 
+  // Copies the IN PREPARATION lines (data/in-prep.json) onto the Google
+  // Sheet Linear Tracker. POST only, from the Docket's button.
+  if (req.query && req.query.job === 'in-prep-sheet') {
+    if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
+    try {
+      const { readDataText } = await import('./_data.js');
+      const { writeInPrepLines } = await import('./_ltsheet.js');
+      const list = JSON.parse(await readDataText('in-prep'));
+      return res.status(200).json({ ok: true, result: await writeInPrepLines(Array.isArray(list) ? list : []) });
+    } catch (err) {
+      return res.status(err.status || 500).json({ error: err.message });
+    }
+  }
+
   // Moves the black today box on the Google Sheet Linear Tracker (api/_ltsheet.js).
   if (req.query && req.query.job === 'lt-today') {
     const { moveTodayBox } = await import('./_ltsheet.js');

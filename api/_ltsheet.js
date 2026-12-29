@@ -299,3 +299,91 @@ export async function moveTodayBox({ today = Date.now() } = {}) {
   await sheetsFetch(token, `https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}:batchUpdate`, { method: 'POST', body: JSON.stringify({ requests }) });
   return `Moved the today box to ${colName(col)} (${new Date(todayT).toISOString().slice(0, 10)}).`;
 }
+
+// IN PREPARATION lines (data/in-prep.json): clients we're getting ready
+// for (a listing being prepped, a lease about to start) that aren't on the
+// market or in escrow yet. Each one is a light-gold line from today to the
+// target day, a dark-gold LIST / LEASE cell on the target, and the label on
+// both sides in dark gold ("... · IN PREP, LIST MAR"). No prices. Rewrites
+// the property's existing In Prep line if there is one, otherwise uses the
+// first free line row in the 2026 block, like writeTrackerLine.
+const PREP = { bar: rgb('FCE8B2'), target: rgb('BF9000'), text: rgb('7F6000') };
+export function inPrepLabel(p) {
+  const lease = /lease/i.test(p.kind || '');
+  const t = dayOf(p.target);
+  const mon = t ? new Date(t).toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' }).toUpperCase() : '';
+  return `${String(p.names || '').toUpperCase()} - ${lease ? 'COMMERCIAL LEASE' : 'SELLER'} - ${String(p.address || '').toUpperCase()} · IN PREP, ${lease ? 'LEASE' : 'LIST'} ${mon}`.trim();
+}
+export async function writeInPrepLines(entries, { today = Date.now() } = {}) {
+  const todayT = Math.floor(today / DAY) * DAY;
+  const token = await googleToken(SCOPE);
+  const meta = await sheetsFetch(token, `https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}?fields=sheets.properties`);
+  const props = meta.sheets[0].properties;
+  const tab = props.title;
+  const gr = await googleGet(`https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values/${encodeURIComponent(`'${tab}'!A1:ZZ60`)}`, token);
+  if (gr.status === 403 || gr.status === 404) await sheetsFetch(token, `https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}?fields=spreadsheetId`);
+  const rows = (await gr.json()).values || [];
+  const at = (r, c) => String((rows[r] || [])[c] ?? '').trim();
+  if (at(5, 0) !== '1' || at(6, 0) !== 'M' || !/2026 LISTINGS/.test(at(3, 0))) {
+    throw Object.assign(new Error('The Google Sheet Linear Tracker layout changed (column A is no longer Mon Dec 1, 2025) -- not writing.'), { status: 409 });
+  }
+  let blockEnd = rows.findIndex((r, i) => i > 7 && /2025 LISTINGS/.test(String(r[0] || '')));
+  if (blockEnd === -1) blockEnd = 45;
+  const lastRow = blockEnd - 2;
+  const results = [];
+  const requests = [];
+  const taken = new Set();
+  for (const p of entries) {
+    const target = dayOf(p.target);
+    if (!target) { results.push(`${p.names}: no target date, skipped.`); continue; }
+    const since = dayOf(p.since);
+    const first = since && since < todayT ? since : todayT;
+    const startCol = colOf(first) - 1;
+    const endCol = colOf(target) + 1;
+    const label = inPrepLabel(p);
+    const key = addressKey(p.address);
+    // Existing In Prep line for this property?
+    let row = -1; let clear = null;
+    for (let r = 8; r <= lastRow && row === -1 && key; r++) {
+      const hits = [];
+      (rows[r] || []).forEach((v, c) => { if (norm(v).includes(key) && /IN PREP/.test(String(v))) hits.push(c); });
+      if (hits.length) { row = r; clear = [hits[0], hits[hits.length - 1]]; }
+    }
+    if (row === -1) {
+      for (let r = 8; r <= lastRow; r += 2) {
+        if (taken.has(r)) continue;
+        let free = true;
+        for (let c = Math.max(0, startCol - 1); c <= endCol + 1 && free; c++) if (at(r, c)) free = false;
+        if (free) { row = r; break; }
+      }
+    }
+    if (row === -1) { results.push(`${p.names}: no free row in the 2026 section, skipped.`); continue; }
+    taken.add(row);
+    const from = clear ? Math.min(clear[0], startCol) : startCol;
+    const to = clear ? Math.max(clear[1], endCol) : endCol;
+    const values = [];
+    for (let c = from; c <= to; c++) {
+      const f = { backgroundColor: COLOR.white, verticalAlignment: 'MIDDLE', wrapStrategy: 'OVERFLOW_CELL', horizontalAlignment: 'CENTER',
+        textFormat: { fontFamily: 'Arial', bold: true, fontSize: 10, foregroundColor: PREP.text } };
+      const cell = { userEnteredFormat: f };
+      if (c === startCol || c === endCol) {
+        f.horizontalAlignment = c === startCol ? 'RIGHT' : 'LEFT';
+        cell.userEnteredValue = { stringValue: label };
+      } else if (c === endCol - 1) {
+        f.backgroundColor = PREP.target; f.textFormat.foregroundColor = COLOR.white; f.textFormat.fontSize = 7;
+        cell.userEnteredValue = { stringValue: p.targetLabel || (/lease/i.test(p.kind || '') ? 'LEASE' : 'LIST') };
+      } else if (c > startCol && c < endCol - 1) {
+        f.backgroundColor = PREP.bar;
+      }
+      values.push(cell);
+    }
+    requests.push({ updateCells: { range: { sheetId: props.sheetId, startRowIndex: row, endRowIndex: row + 1, startColumnIndex: from, endColumnIndex: to + 1 },
+      rows: [{ values }], fields: 'userEnteredValue,userEnteredFormat(backgroundColor,textFormat,horizontalAlignment,verticalAlignment,wrapStrategy)' } });
+    requests.push({ updateDimensionProperties: { range: { sheetId: props.sheetId, dimension: 'ROWS', startIndex: row, endIndex: row + 1 }, properties: { pixelSize: 26 }, fields: 'pixelSize' } });
+    results.push(`${p.names}: ${clear ? 'updated' : 'added'} on row ${row + 1} (${colName(startCol)}-${colName(endCol)}).`);
+  }
+  if (requests.length) {
+    await sheetsFetch(token, `https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}:batchUpdate`, { method: 'POST', body: JSON.stringify({ requests }) });
+  }
+  return results;
+}

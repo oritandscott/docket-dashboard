@@ -1,0 +1,36 @@
+[
+  {
+    "id": "ptg-armstrong-lease",
+    "names": "PTG Group / Gilad Shamgar",
+    "kind": "Commercial lease",
+    "address": "3167 W Armstrong, Chandler",
+    "since": "2026-12-29",
+    "target": "2027-01-31",
+    "targetLabel": "LEASE",
+    "targetText": "Lease takes effect end of January 2027 (exact start date to confirm)",
+    "note": "Tenant: PTG Group (Gilad Shamgar). Hani at SolexCRE runs the lease; we have the referral."
+  },
+  {
+    "id": "bromberg-list",
+    "names": "Eunice Bromberg",
+    "kind": "Seller listing",
+    "address": "40633 N 3rd Ave, Phoenix 85086",
+    "since": "2026-12-29",
+    "target": "2027-02-01",
+    "targetLabel": "LIST",
+    "targetText": "Target: list in February 2027",
+    "note": "Seller: Bromberg Living Trust (Eunice, trustee). Listing papers signed 12/26."
+  },
+  {
+    "id": "rosenberg-list",
+    "names": "Taylor & David Rosenberg",
+    "kind": "Seller listing",
+    "address": "5511 N 67th Pl, Paradise Valley",
+    "since": "2026-12-29",
+    "target": "2027-03-01",
+    "targetLabel": "LIST",
+    "targetText": "Target: list in March 2027",
+    "note": "Preparing to list. Moved here from On Deck.",
+    "onDeckId": "rosenberg-sell"
+  }
+]
