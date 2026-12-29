@@ -1,10 +1,31 @@
 {
   "schedule": [
     {
-      "id": "my7684fh7c3kl",
+      "id": "my8lnsaolr63t",
       "time": "09:00",
-      "title": "Monday - Follow-Up & Appointments",
-      "date": "2026-12-28",
+      "title": "Tuesday Video Focus day",
+      "date": "2026-12-29",
+      "source": "automation"
+    },
+    {
+      "id": "my8lnsaoiw5sk",
+      "time": "09:30",
+      "title": "Overcoming Objections class — KW Phoenix (Gold)",
+      "date": "2026-12-29",
+      "source": "automation"
+    },
+    {
+      "id": "my8lnsaot9uaz",
+      "time": "11:00",
+      "title": "SmartPlans Training — KW Phoenix (Gold)",
+      "date": "2026-12-29",
+      "source": "automation"
+    },
+    {
+      "id": "my8lnsao0y8da",
+      "time": "11:00",
+      "title": "Broker Class w/ RJ: Buyer Consult Docs — KWEV",
+      "date": "2026-12-29",
       "source": "automation"
     }
   ],
