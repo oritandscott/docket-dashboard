@@ -1,5 +1,41 @@
 {
-  "schedule": [],
+  "schedule": [
+    {
+      "id": "mya13t03n4wqw",
+      "time": "09:00",
+      "title": "Flex Day (all day)",
+      "date": "2026-12-30",
+      "source": "automation"
+    },
+    {
+      "id": "mya13t03z2a2m",
+      "time": "09:00",
+      "title": "Orit - Itamar",
+      "date": "2026-12-30",
+      "source": "automation"
+    },
+    {
+      "id": "mya13t03kpri9",
+      "time": "09:00",
+      "title": "Cromford Report - KWIF Bullpen (Red)",
+      "date": "2026-12-30",
+      "source": "automation"
+    },
+    {
+      "id": "mya13t03s1j5l",
+      "time": "10:00",
+      "title": "Check GreatCall minutes (due before Jan 1)",
+      "date": "2026-12-30",
+      "source": "automation"
+    },
+    {
+      "id": "mya13t03h4hvs",
+      "time": "14:00",
+      "title": "Commercial Connection Power Hour w/Hani - Zoom (Gold)",
+      "date": "2026-12-30",
+      "source": "automation"
+    }
+  ],
   "tasks": [
     {
       "id": "musajbjgunmnx",
@@ -10,6 +46,12 @@
     {
       "id": "mv2amauiofj0m",
       "text": "Follow up with Arman Talle — viewed listing email 3x this morning",
+      "done": false,
+      "source": "automation"
+    },
+    {
+      "id": "mya13t03kpjtt",
+      "text": "Follow up: Taylor Rosenberg says she got no emails",
       "done": false,
       "source": "automation"
     }
