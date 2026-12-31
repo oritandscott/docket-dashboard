@@ -1,38 +1,38 @@
 {
   "schedule": [
     {
-      "id": "mya13t03n4wqw",
+      "id": "mybgk3bgs4552",
+      "time": "08:00",
+      "title": "KW Integrity First Gilbert (Red) — half day, closes noon",
+      "date": "2026-12-31",
+      "source": "automation"
+    },
+    {
+      "id": "mybgk3bg27are",
+      "time": "08:00",
+      "title": "KW Phoenix Scottsdale (Gold) — half day, closes noon",
+      "date": "2026-12-31",
+      "source": "automation"
+    },
+    {
+      "id": "mybgk3bg18t7g",
       "time": "09:00",
-      "title": "Flex Day (all day)",
-      "date": "2026-12-30",
+      "title": "Sphere Contacts — Thursday reminder",
+      "date": "2026-12-31",
       "source": "automation"
     },
     {
-      "id": "mya13t03z2a2m",
+      "id": "mybgk3bgtuznp",
       "time": "09:00",
-      "title": "Orit - Itamar",
-      "date": "2026-12-30",
+      "title": "Weekender campaign — due 1 PM",
+      "date": "2026-12-31",
       "source": "automation"
     },
     {
-      "id": "mya13t03kpri9",
-      "time": "09:00",
-      "title": "Cromford Report - KWIF Bullpen (Red)",
-      "date": "2026-12-30",
-      "source": "automation"
-    },
-    {
-      "id": "mya13t03s1j5l",
-      "time": "10:00",
-      "title": "Check GreatCall minutes (due before Jan 1)",
-      "date": "2026-12-30",
-      "source": "automation"
-    },
-    {
-      "id": "mya13t03h4hvs",
-      "time": "14:00",
-      "title": "Commercial Connection Power Hour w/Hani - Zoom (Gold)",
-      "date": "2026-12-30",
+      "id": "mybgk3bgc7f80",
+      "time": "09:30",
+      "title": "SmartPlans Training — KW Phoenix (Scottsdale, Gold)",
+      "date": "2026-12-31",
       "source": "automation"
     }
   ],
