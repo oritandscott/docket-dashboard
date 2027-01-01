@@ -1,38 +1,17 @@
 {
   "schedule": [
     {
-      "id": "mybgk3bgs4552",
-      "time": "08:00",
-      "title": "KW Integrity First Gilbert (Red) — half day, closes noon",
-      "date": "2026-12-31",
-      "source": "automation"
-    },
-    {
-      "id": "mybgk3bg27are",
-      "time": "08:00",
-      "title": "KW Phoenix Scottsdale (Gold) — half day, closes noon",
-      "date": "2026-12-31",
-      "source": "automation"
-    },
-    {
-      "id": "mybgk3bg18t7g",
+      "id": "mycvyqpmcbydh",
       "time": "09:00",
-      "title": "Sphere Contacts — Thursday reminder",
-      "date": "2026-12-31",
+      "title": "New Year's Day — All KW Offices Closed",
+      "date": "2027-01-01",
       "source": "automation"
     },
     {
-      "id": "mybgk3bgtuznp",
+      "id": "mycvyqpmzpiv6",
       "time": "09:00",
-      "title": "Weekender campaign — due 1 PM",
-      "date": "2026-12-31",
-      "source": "automation"
-    },
-    {
-      "id": "mybgk3bgc7f80",
-      "time": "09:30",
-      "title": "SmartPlans Training — KW Phoenix (Scottsdale, Gold)",
-      "date": "2026-12-31",
+      "title": "Sphere / Open House (recurring reminder)",
+      "date": "2027-01-01",
       "source": "automation"
     }
   ],
