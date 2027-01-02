@@ -1,17 +1,10 @@
 {
   "schedule": [
     {
-      "id": "mycvyqpmcbydh",
+      "id": "myebduorz7eq0",
       "time": "09:00",
-      "title": "New Year's Day — All KW Offices Closed",
-      "date": "2027-01-01",
-      "source": "automation"
-    },
-    {
-      "id": "mycvyqpmzpiv6",
-      "time": "09:00",
-      "title": "Sphere / Open House (recurring reminder)",
-      "date": "2027-01-01",
+      "title": "Open House — All Day",
+      "date": "2027-01-02",
       "source": "automation"
     }
   ],
